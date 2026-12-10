@@ -1,6 +1,12 @@
 <?php
 namespace Tests\Feature;
 use App\Models\User;
+use App\Models\VideoExport;
+use App\Jobs\RenderVideo;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 class StudioTest extends TestCase {
@@ -10,4 +16,32 @@ class StudioTest extends TestCase {
  public function test_project_revision_and_ownership():void{$u=$this->user('first@example.test');$v=$this->user('second@example.test');$this->actingAs($u);$p=$this->postJson('/api/projects',['name'=>'Campaign','composition'=>$this->composition()])->assertSuccessful()->json();$id=$p['id'];$this->putJson('/api/projects/'.$id,['name'=>'Updated','revision'=>1,'composition'=>$this->composition()])->assertOk()->assertJsonPath('revision',2);$this->putJson('/api/projects/'.$id,['name'=>'Stale','revision'=>1,'composition'=>$this->composition()])->assertStatus(409);$this->actingAs($v)->getJson('/api/projects/'.$id)->assertNotFound();}
  public function test_unauthenticated_project_request():void{$this->getJson('/api/projects')->assertUnauthorized();}
  public function test_invalid_canvas():void{$this->actingAs($this->user('third@example.test'));$c=$this->composition();$c['canvas']['height']=100;$this->postJson('/api/projects',['name'=>'Invalid','composition'=>$c])->assertUnprocessable();}
+ public function test_transition_validation_rejects_unlinked_overlap():void {
+  $this->actingAs($this->user('transition@example.test'));$c=$this->composition();$track=(string)Str::uuid();$a=(string)Str::uuid();$b=(string)Str::uuid();$base=['type'=>'shape','durationFrames'=>60,'transform'=>['x'=>540,'y'=>960,'width'=>1080,'height'=>1920,'opacity'=>1,'rotation'=>0]];
+  $c['tracks']=[['id'=>$track,'kind'=>'visual','clips'=>[$base+['id'=>$a,'startFrame'=>0],$base+['id'=>$b,'startFrame'=>45]]]];
+  $this->postJson('/api/projects',['name'=>'Unlinked','composition'=>$c])->assertUnprocessable();
+  $c['transitions']=[['id'=>(string)Str::uuid(),'trackId'=>$track,'fromClipId'=>$a,'toClipId'=>$b,'presetId'=>'transition.cross-dissolve@1','durationFrames'=>15,'params'=>[]]];
+  $this->postJson('/api/projects',['name'=>'Linked','composition'=>$c])->assertSuccessful();
+  $c['transitions'][0]['durationFrames']=10;$this->postJson('/api/projects',['name'=>'Invalid overlap','composition'=>$c])->assertUnprocessable();
+ }
+ public function test_export_cancel_retry_snapshot_and_ownership():void {
+  Queue::fake();$u=$this->user('owner-export@example.test');$v=$this->user('other-export@example.test');$this->actingAs($u);$p=$this->postJson('/api/projects',['name'=>'Campaign','composition'=>$this->composition()])->assertSuccessful()->json();
+  $e=$this->postJson('/api/projects/'.$p['id'].'/exports')->assertAccepted()->json();$id=$e['id'];Queue::assertPushed(RenderVideo::class);
+  $this->actingAs($v)->postJson('/api/exports/'.$id.'/cancel')->assertNotFound();$this->actingAs($u)->postJson('/api/exports/'.$id.'/cancel')->assertOk()->assertJsonPath('status','cancelled');
+  $this->postJson('/api/exports/'.$id.'/cancel')->assertStatus(409);
+  $retry=$this->postJson('/api/exports/'.$id.'/retry')->assertAccepted()->json();$this->assertNotSame($id,$retry['id']);$this->assertEquals(VideoExport::find($id)->composition,VideoExport::find($retry['id'])->composition);$this->postJson('/api/exports/'.$retry['id'].'/retry')->assertStatus(409);
+ }
+ public function test_cancelled_job_cannot_claim_export():void {
+  Queue::fake();$this->actingAs($this->user('cancelled-worker@example.test'));$p=$this->postJson('/api/projects',['name'=>'Campaign','composition'=>$this->composition()])->assertSuccessful()->json();$e=$this->postJson('/api/projects/'.$p['id'].'/exports')->assertAccepted()->json();$this->postJson('/api/exports/'.$e['id'].'/cancel')->assertOk();(new RenderVideo($e['id']))->handle();$this->assertSame('cancelled',VideoExport::find($e['id'])->status);
+ }
+ public function test_media_metadata_and_trim_limit():void {
+  Storage::fake('local');$this->actingAs($this->user('media@example.test'));
+  $png=base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=');
+  $image=$this->post('/api/assets',['file'=>UploadedFile::fake()->createWithContent('fixture.png',$png)],['Accept'=>'application/json'])->assertSuccessful()->assertJsonPath('width',1)->assertJsonPath('height',1)->json();$this->assertNull($image['duration_frames']);
+  // One second of 16-bit mono PCM silence, standard RIFF/WAVE header.
+  $samples=str_repeat("\0",16000);$wav='RIFF'.pack('V',36+strlen($samples)).'WAVEfmt '.pack('VvvVVvv',16,1,1,8000,16000,2,16).'data'.pack('V',strlen($samples)).$samples;
+  $audio=$this->post('/api/assets',['file'=>UploadedFile::fake()->createWithContent('fixture.wav',$wav)],['Accept'=>'application/json'])->assertSuccessful()->assertJsonPath('duration_frames',30)->json();
+  $c=$this->composition();$clip=['id'=>(string)Str::uuid(),'type'=>'audio','assetId'=>$audio['id'],'startFrame'=>0,'durationFrames'=>31,'sourceStartFrame'=>0,'transform'=>['x'=>1,'y'=>1,'width'=>1,'height'=>1,'opacity'=>1,'rotation'=>0]];$c['tracks']=[['id'=>(string)Str::uuid(),'kind'=>'audio','clips'=>[$clip]]];
+  $this->postJson('/api/projects',['name'=>'Out of range','composition'=>$c])->assertUnprocessable();$c['tracks'][0]['clips'][0]['durationFrames']=30;$this->postJson('/api/projects',['name'=>'Valid source range','composition'=>$c])->assertSuccessful();
+ }
 }

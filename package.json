@@ -7,7 +7,9 @@
     "build": "vite build",
     "test": "node --test tests/engine.test.mjs",
     "install:browser": "playwright install chromium",
-    "test:render": "node tests/render-smoke.mjs"
+    "test:render": "node tests/render-smoke.mjs",
+    "test:transitions": "node tests/transition-browser.mjs",
+    "test:worker": "node tests/worker-smoke.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

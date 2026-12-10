@@ -1,4 +1,38 @@
-# Implementation status — initial vertical slice
+# Implementation status — audited increment
+
+## Repository audit and verification (December 2026)
+
+The original application commit `c7d58c52fecfc7af22b2b2dee3189445ac47880b` was verified on GitHub. Workflow run `48620240207` completed successfully: Composer/npm installation, Vite production build, engine tests and PHP feature tests. The following incremental changes are implemented in source; the updated CI workflow is required to confirm the updated Laravel/React integration.
+
+| Area | Added or corrected |
+|---|---|
+| Transitions | All 20 named preset algorithms, real linked same-track overlaps, duration selection, timeline marker, undoable link/unlink, server/client rejection of invalid, duplicate and three-way overlap; premultiplied cross-dissolve. Defaults implemented; advanced feathering and all parameter controls remain pending. |
+| Editor | Replace selected media/template placeholder without losing layout/motion/effects, layer order controls, project audio controls, clip fade/gain settings, explicit video audio inclusion, corrected undo/redo snapshot capture. |
+| Media | FFprobe metadata for new audio/video assets; bounded image/video dimensions, duration-aware source trims, media metadata migration, visual export source budget 256 MiB. Existing assets have nullable metadata; re-upload to gain source-bound validation (backfill remains pending). |
+| Renderer | Replaced loopback server with browser-local Blob transfer in 1 MiB chunks and blocked external network requests. Independent decoder per active clip; audio track and optional video audio mix with gain, fades, master gain/mute, limiter and AAC. FFprobe validates MP4 before atomic rename. |
+| Jobs | Atomic queued job claim; cancel queued only; retry creates a new export from immutable original composition; pending limit serialized using a database row lock on MySQL (SQLite concurrent locking is not load-tested). |
+| Tests | 9 Node tests, 20 Chromium pixel endpoint/midpoint/determinism checks (including translucent crossfade), production Node renderer smoke test with real generated image/audio/video and independent red/blue source-frame verification. New Laravel tests for overlap, cancellation, retry, ownership and media trim. |
+
+### Evidence for this increment
+
+- Original GitHub Actions CI: successful (prior commit only).
+- Local Node unit tests: 9 passed, 0 failed.
+- Local Chromium transition tests: all 20 passed; exact opaque endpoints, deterministic midpoint, nontrivial midpoint, translucent cross-dissolve.
+- Local production Node renderer: H.264 video, AAC audio, 1080 × 1080, 30 FPS, 30 frames, 1 second. Decoded pixels verified distinct time offsets from the same video. Test uses system Chromium with bundled Playwright Core; declared dependency version and full Laravel queue still require CI/connected validation.
+- PHP lint and JSX transpile-only syntax check: passed. Composer and PDO SQLite/MySQL are not installed locally, so new Laravel tests and production Vite build are not claimed as run locally.
+
+### Remaining release blockers (not represented as complete)
+
+- Full visual drag/resize handles, timeline drag/snapping/zoom, crop, keyframe UI, advanced text shaping, all preset parameters, transition feathering, golden visual quality review, accessibility and responsive editor.
+- Live audio preview/waveforms, exact VFR/source proxy normalization, audio sync/impulse QA, legacy asset metadata backfill, thumbnail generation, upload scanning/quotas and retention.
+- Workspace/role administration, account recovery, email verification, brand kits, personal templates, revision history/recovery, trash/restore, 720p export variants, running-job cancellation, distributed rendering isolation and observability.
+- Dependency lock files, end-to-end Laravel queue export test, cross-browser/MySQL/load/security testing, deployment and licensing review. No AI functionality is included.
+
+The original status report is retained below as historical evidence; its pending/blocked statements refer to the original authoring environment and may be superseded by the audited increment above.
+
+---
+
+# Historical implementation status — initial vertical slice
 
 This is not a claim of 100% completion. The complete blueprint is a multi-phase product specification and remains authoritative for the remaining work.
 
