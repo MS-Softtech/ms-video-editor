@@ -1,0 +1,20 @@
+{
+  "format": "ms-studio-template",
+  "version": 1,
+  "name": "MS Softtech - Web, Mobile & Cloud",
+  "templateId": "it-software-lead-glass-campaign",
+  "size": "9:16",
+  "durationSeconds": 15,
+  "background": "#0b1d3a",
+  "layers": [
+    { "layer": "3.1", "text": "MS SOFTTECH" },
+    { "layer": "6.1", "text": "Smart software that grows your business" },
+    { "layer": "6.2", "text": "Start your free demo today" },
+    { "layer": "7.1", "text": "WEB • MOBILE • CLOUD" },
+    { "layer": "8.1", "text": "✓  Web & mobile apps" },
+    { "layer": "9.1", "text": "✓  Cloud & DevOps" },
+    { "layer": "10.1", "text": "✓  AI CRM, ERP & E-Commerce" },
+    { "layer": "12.1", "text": "BOOK A FREE DEMO" },
+    { "layer": "13.1", "text": "www.mssofttech.in  •  9655023540", "fontSize": 22 }
+  ]
+}

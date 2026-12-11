@@ -23,13 +23,14 @@ const synonyms={software:['technology','it','code','custom'],website:['web'],app
 export function shortlistTemplates(prompt,size,seconds){
  const query=new Set(tokens(prompt).filter(t=>t.length>1));for(const t of [...query])for(const alias of synonyms[t]||[])query.add(alias);
  const ranked=templates.map((t,i)=>{const ids=tokens(t.id),meta=tokens([t.title,t.tag,t.head,t.sub,t.sector,t.styleId,t.serviceId,t.objectiveId,t.kind].join(' '));let score=0;for(const word of query){if(ids.includes(word))score+=4;if(meta.includes(word))score+=2;}if(t.it&&([...query].some(w=>['software','it','cloud','web','cybersecurity','devops','data','mobile'].includes(w))))score+=5;if(t.format==='multi'&&query.has('multi'))score+=5;if(t.styleId==='glass'&&query.has('glass'))score+=6;return {t,score,i};}).sort((a,b)=>b.score-a.score||a.i-b.i);
- const chosen=[],used=new Set();for(const {t} of ranked){const group=[t.sector||t.tag,t.serviceId||'',t.conceptId||t.objectiveId||t.id,t.format||''].join('|');if(used.has(group))continue;used.add(group);chosen.push(t);if(chosen.length===4)break;}
+ const chosen=[],used=new Set();for(const {t} of ranked){const group=[t.sector||t.tag,t.serviceId||'',t.conceptId||t.objectiveId||t.id,t.format||''].join('|');if(used.has(group))continue;used.add(group);chosen.push(t);if(chosen.length===2)break;}
  return chosen.map(t=>({id:t.id,title:t.title.slice(0,100),layers:describeLayers(createComposition(size,seconds,t.id)).slice(0,18)}));
 }
 export function describeLayers(c){
  const out=[];for(const [ti,t] of c.tracks.entries())for(const [ci,x] of t.clips.entries()){if(t.locked||t.hidden||x.type==='audio')continue;out.push({ref:(ti+1)+'.'+(ci+1),type:x.type,label:String(x.name||t.name||x.type).slice(0,55),...(x.type==='text'?{text:String(x.text||'').slice(0,140)}:{}),...(x.style?.shape?{shape:x.style.shape}:{}),...(x.style?.surface?{surface:x.style.surface}:{}),...(x.style?.atmosphere?{atmosphere:x.style.atmosphere}:{})});}return out.slice(0,24);
 }
-export function designContext(prompt,mode,size,seconds,base){resolveSize(size);num(seconds,1,60,'Duration');const vocabulary=designVocabulary();return mode==='template'?{vocabulary,candidates:shortlistTemplates(prompt,size,seconds)}:mode==='modify'?{vocabulary,layers:describeLayers(base.composition)}:{vocabulary};}
+const editVocabulary=()=>{const {artwork,backdrop,shape,...v}=designVocabulary();return v;};
+export function designContext(prompt,mode,size,seconds,base){resolveSize(size);num(seconds,1,60,'Duration');const vocabulary=mode==='original'?designVocabulary():editVocabulary();return mode==='template'?{vocabulary,candidates:shortlistTemplates(prompt,size,seconds)}:mode==='modify'?{vocabulary,layers:describeLayers(base.composition)}:{vocabulary};}
 function applyMotion(clip,entry,canvas){
  for(const [field,phase] of motionFields){
   if(!own(entry,field))continue;
@@ -52,16 +53,39 @@ function textStyle(clip,e,baseSize){
  if(own(e,'color')){clip.style.fill=hex(e.color,'Color');if(clip.type==='text'){delete clip.style.gradient;delete clip.style.animatedGradient;}}
  if(own(e,'fontScale')){if(clip.type!=='text')fail('Font scale requires a text layer');clip.style.fontSize=Math.round(Math.max(8,Math.min(400,baseSize*num(e.fontScale,.5,1.5,'Font scale'))));}
 }
+function applyEdit(c,x,e){
+ x.style??={};textStyle(x,e,x.style.fontSize||48);
+ if(own(e,'surface')){if(!['surface-panel','surface-backdrop'].includes(x.style.shape))fail('Surface requires a surface layer');x.style.surface=one(e.surface,SURFACE_STYLES,'surface');}
+ if(own(e,'atmosphere')){if(x.style.shape!=='atmosphere')fail('Atmosphere requires a background effect layer');x.style.atmosphere=one(e.atmosphere,BACKGROUND_EFFECTS,'atmosphere');}
+ if(x.keyframes?.length&&['x','y','w','h'].some(k=>own(e,k)))fail('Edit keyframed geometry in the full editor.');
+ position(x,e,c.canvas);applyMotion(x,e,c.canvas);
+}
 function edits(c,plan,allowed){
- const seen=new Set();if(!Array.isArray(plan.edits)||plan.edits.length>24)fail('Invalid edits');
- for(const e of plan.edits){keys(e,editKeys);if(typeof e.ref!=='string'||!/^\d+\.\d+$/.test(e.ref)||seen.has(e.ref)||!allowed.has(e.ref))fail('Unknown or duplicate layer reference '+String(e.ref));seen.add(e.ref);
-  const [ti,ci]=e.ref.split('.').map(Number),t=c.tracks[ti-1],x=t?.clips[ci-1];if(!x||t.locked||x.type==='audio')fail('Layer cannot be modified: '+e.ref);
-  x.style??={};textStyle(x,e,x.style.fontSize||48);
-  if(own(e,'surface')){if(!['surface-panel','surface-backdrop'].includes(x.style.shape))fail('Surface requires a surface layer');x.style.surface=one(e.surface,SURFACE_STYLES,'surface');}
-  if(own(e,'atmosphere')){if(x.style.shape!=='atmosphere')fail('Atmosphere requires a background effect layer');x.style.atmosphere=one(e.atmosphere,BACKGROUND_EFFECTS,'atmosphere');}
-  if(x.keyframes?.length&&['x','y','w','h'].some(k=>own(e,k)))fail('Edit keyframed geometry in the full editor.');
-  position(x,e,c.canvas);applyMotion(x,e,c.canvas);
- }return c;
+ const seen=new Set(),skipped=[];let applied=0;if(!Array.isArray(plan.edits)||plan.edits.length>24)fail('Invalid edits');
+ // AI output is checked field by field on a copy of the layer. Unknown refs, fields that do not suit the layer
+ // type (e.g. text on a shape) and out-of-range values are dropped, so one bad field never discards the whole design.
+ for(const e of plan.edits){
+  if(!object(e)){skipped.push('invalid edit');continue;}
+  const ref=e.ref;
+  if(typeof ref!=='string'||!/^\d+\.\d+$/.test(ref)||seen.has(ref)||!allowed.has(ref)){skipped.push(String(ref)+' (unknown or duplicate layer)');continue;}
+  seen.add(ref);
+  const [ti,ci]=ref.split('.').map(Number),t=c.tracks[ti-1],x=t?.clips[ci-1];
+  if(!x||t.locked||x.type==='audio'){skipped.push(ref+' (layer cannot be modified)');continue;}
+  const clean={};
+  for(const [k,v] of Object.entries(e)){
+   if(k==='ref')continue;
+   if(!editKeys.includes(k)){skipped.push(ref+'.'+k+' (unsupported field)');continue;}
+   try{applyEdit(c,structuredClone(x),{[k]:v});clean[k]=v;}catch(err){skipped.push(ref+'.'+k+' ('+err.message+')');}
+  }
+  // Fields can be valid alone but not together (e.g. x plus w past the canvas edge): drop the geometry then.
+  try{applyEdit(c,structuredClone(x),clean);}catch{for(const k of ['x','y','w','h'])if(own(clean,k)){delete clean[k];skipped.push(ref+'.'+k+' (geometry out of bounds)');}}
+  if(!Object.keys(clean).length)continue;
+  const next=structuredClone(x);
+  try{applyEdit(c,next,clean);t.clips[ci-1]=next;applied++;}catch(err){skipped.push(ref+' ('+err.message+')');}
+ }
+ if(plan.edits.length&&!applied)fail('The AI response had no usable layer edits ('+skipped.slice(0,4).join('; ')+'). Try again or rephrase the prompt.');
+ if(skipped.length)console.warn('AI plan: skipped invalid edits',skipped);
+ return c;
 }
 function original(plan,size,seconds){
  const c=createComposition(size,seconds),{width:w,height:h}=c.canvas,d=c.durationFrames,m=Math.min(w,h);
