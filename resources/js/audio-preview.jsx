@@ -1,3 +1,4 @@
+import {assetUrl} from './local-media.mjs';
 import {useEffect,useRef} from 'react';
 // Browser playback is separate from the deterministic video decoder used by Canvas.
 // Media elements remain per clip. This is best-effort preview, not a sample-accurate mix.
@@ -17,7 +18,7 @@ export function useAudioPreview(c,frame,playing,assets,report){
   for(const [id,entry] of elements.current)if(!active.has(id)){remove(entry);elements.current.delete(id);}
   for(const [id,{clip,track,asset}] of active){let e=elements.current.get(id);
    if(e&&e.asset!==asset.id){remove(e);elements.current.delete(id);e=null;}
-   if(!e){const media=new Audio();media.preload='auto';media.src='/api/assets/'+asset.id+'/media';e={media,asset:asset.id,node:null,gain:null,starting:false};if(context.current){try{e.node=context.current.createMediaElementSource(media);e.gain=context.current.createGain();e.node.connect(e.gain).connect(context.current.destination);}catch{e.node?.disconnect();e.gain?.disconnect();e.gain=null;}}
+   if(!e){const media=new Audio();media.preload='auto';media.src=assetUrl(asset);e={media,asset:asset.id,node:null,gain:null,starting:false};if(context.current){try{e.node=context.current.createMediaElementSource(media);e.gain=context.current.createGain();e.node.connect(e.gain).connect(context.current.destination);}catch{e.node?.disconnect();e.gain?.disconnect();e.gain=null;}}
     elements.current.set(id,e);}
    const k=frame-clip.startFrame,s=(k+(clip.sourceStartFrame||0))/c.fps,style=clip.style||{},fadeIn=style.fadeInFrames||0,fadeOut=style.fadeOutFrames||0;
    const fade=(fadeIn?Math.min(1,k/fadeIn):1)*(fadeOut?Math.min(1,Math.max(0,(clip.durationFrames-1-k)/fadeOut)):1);

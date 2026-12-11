@@ -1,3 +1,33 @@
+# Dual rendering deployment modes
+
+Combined the owner's main commit 9651948d94206ac192014068c34624ccf4844d23 and the responsive-design branch 17426f972185a1bfd6542a8154d51534c819fcbb in an additive merge commit. Both predecessors passed CI. The owner's setup scripts, admin migration, model update, render error logging and dependency lock files are retained.
+
+Set STUDIO_RENDER_MODE in .env (server is the backward-compatible default):
+- server: existing private uploads, FFprobe, database queue, Chromium and FFmpeg MP4 renderer.
+- browser: no new server media upload, server export or retry; existing queued jobs refuse to render. New media is stored in IndexedDB under the signed-in account on the current device. Projects save metadata and local UUID references to Laravel. Browser downloads are not uploaded or placed in server export history. Previously uploaded server media remains readable.
+- both: upload to server as before; choose server MP4 or browser export. A composition with local-only media cannot be queued on the server, but remains editable and browser-exportable. Browser media is not automatically synchronized to other devices.
+
+Browser export uses the shared frame renderer, native canvas capture and MediaRecorder, plus offline Web Audio mixing of source trims, gains and fades. Native MP4 H.264/AAC is offered only when the browser advertises the corresponding codec support; otherwise choose WebM. Encoding is real-time and not guaranteed frame-accurate, especially with video decoding or mobile hardware. The foreground tab must stay visible. Errors and cancellation stop recording; unsupported audio decoding requires conversion or disabling video audio. No dependency additions; no server FFmpeg/Chromium/Node runtime is needed for browser mode after the Vite build. Server mode remains the precise export path.
+
+Limits: 50 MiB/source, local audio/video sources up to ten minutes, existing composition limit 60 seconds/20 tracks/80 clips, 256 MiB aggregate source media per export, decoded audio memory cap, browser-specific storage quotas. Keep original media: device storage may be cleared or evicted. This is logical per-account separation, not encrypted storage. Do not publish with the example admin password. Set unique credentials or leave admin email/password empty before fresh production migration.
+
+New tests: Laravel mode restrictions, device metadata persistence and rejection of local references in the server queue; Chromium/FFprobe browser-mode integration with local PNG and WAV, reload, download and no media/export POST; tests exercise MP4 when supported by the test browser. New release CI pending. Razorhost approval for use of the editor is still required. No actual Razorhost deployment or real-device test performed.
+
+---
+
+# Responsive design sizes and Canva-inspired editing tools
+
+This update is based on remote main commit 5ca7ae507d8b6efdd72e288dff41a6ef0a62e969, whose workflow 48769054786 passed. The owner reported internal changes not present on remote main; this work is published on a separate feature branch to avoid overriding that work.
+
+- All 4,511 template IDs are retained and accept 18 common canvas sizes or custom even pixel dimensions from 320 to 2560 per axis, capped at 4,194,304 total pixels. The original four formats keep their existing native layouts; other formats adapt the nearest native layout with proportional fitting and full-bleed background layers. This is deterministic resizing, not AI layout generation or independent art direction for every size.
+- New-project and template gallery size pickers; existing-project resizing with fit or reflow mode, preserved IDs, clip times, transitions, media aspect ratios and scaled transform keyframes. Reflow adjusts centers proportionally; it does not solve collisions or guarantee all text fits. Review the result and undo if necessary.
+- Searchable 14-item Elements/Shapes library, six visual-bound alignment commands (including rotated layers), front/back track order, all using the existing undo/save pipeline. Elements render in Canvas and video exports; no external assets.
+- Synchronized PHP/Node render dimension validation. H.264 remains 30 fps with even dimensions. No new DB migration or AI integration. QHD is bounded by pixel budget, not unrestricted 4K.
+- Reference: Canva's public resize and alignment help pages: https://www.canva.com/help/resize/ and https://www.canva.com/help/layer-group-align/. Original implementation only; no Canva assets or proprietary code copied.
+- Pre-commit manifest harness validated 9,742 compositions (all 4,511 at two additional sizes and 40 representative templates at each of 18 presets). New Node, PHP, browser and actual worker/FFprobe tests are included; full CI has not yet been verified. Real-device review and visual review of extreme aspect ratios remain required.
+
+---
+
 # IT & Software advertising collection
 
 Added 288 original, editable IT-service advertisement compositions (144 Campaigns and 144 Multi-image; 24 per service) to the existing 4,223 entries, for 4,511 overall. The collection is separate from the original consumer-technology sector and can be found in Templates → IT & Software. Twelve service lines × three objectives × four visual styles × two formats.

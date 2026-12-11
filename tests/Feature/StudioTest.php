@@ -44,4 +44,32 @@ class StudioTest extends TestCase {
   $c=$this->composition();$clip=['id'=>(string)Str::uuid(),'type'=>'audio','assetId'=>$audio['id'],'startFrame'=>0,'durationFrames'=>31,'sourceStartFrame'=>0,'transform'=>['x'=>1,'y'=>1,'width'=>1,'height'=>1,'opacity'=>1,'rotation'=>0]];$c['tracks']=[['id'=>(string)Str::uuid(),'kind'=>'audio','clips'=>[$clip]]];
   $this->postJson('/api/projects',['name'=>'Out of range','composition'=>$c])->assertUnprocessable();$c['tracks'][0]['clips'][0]['durationFrames']=30;$this->postJson('/api/projects',['name'=>'Valid source range','composition'=>$c])->assertSuccessful();
  }
+ public function test_custom_canvas_dimensions():void {
+  $this->actingAs($this->user('canvas@example.test'));$c=$this->composition();
+  foreach([[1000,1000],[1920,640],[2560,1440],[320,480]] as [$w,$h]){$c['canvas']['width']=$w;$c['canvas']['height']=$h;$this->postJson('/api/projects',['name'=>'Custom','composition'=>$c])->assertSuccessful();}
+  foreach([[321,480],[2560,2560],[100,480],[3000,720]] as [$w,$h]){$c['canvas']['width']=$w;$c['canvas']['height']=$h;$this->postJson('/api/projects',['name'=>'Invalid','composition'=>$c])->assertUnprocessable();}
+ }
+ public function test_browser_mode_rejects_server_upload_and_export_but_saves_device_metadata():void {
+  config(['studio.render_mode'=>'browser']);Queue::fake();$this->actingAs($this->user('browser-mode@example.test'));
+  $this->getJson('/api/session')->assertOk()->assertJsonPath('renderMode','browser');
+  $this->post('/api/assets',['file'=>UploadedFile::fake()->create('media.mp4',1,'video/mp4')],['Accept'=>'application/json'])->assertForbidden();
+  $c=$this->composition();$clip=['id'=>(string)Str::uuid(),'type'=>'image','assetId'=>(string)Str::uuid(),'localAsset'=>true,'startFrame'=>0,'durationFrames'=>150,'transform'=>['x'=>540,'y'=>960,'width'=>300,'height'=>300,'opacity'=>1,'rotation'=>0]];$c['tracks']=[['id'=>(string)Str::uuid(),'kind'=>'visual','clips'=>[$clip]]];
+  $p=$this->postJson('/api/projects',['name'=>'Device media','composition'=>$c])->assertSuccessful()->assertJsonPath('composition.tracks.0.clips.0.localAsset',true)->json();
+  $this->getJson('/api/projects/'.$p['id'])->assertOk()->assertJsonPath('composition.tracks.0.clips.0.assetId',$clip['assetId']);
+  $this->postJson('/api/projects/'.$p['id'].'/exports')->assertForbidden();Queue::assertNothingPushed();
+  config(['studio.render_mode'=>'both']);
+  $this->postJson('/api/projects/'.$p['id'].'/exports')->assertUnprocessable();Queue::assertNothingPushed();
+  unset($c['tracks'][0]['clips'][0]['localAsset']);
+  $this->postJson('/api/projects',['name'=>'Unknown remote asset','composition'=>$c])->assertUnprocessable();
+  $c=$this->composition();$p=$this->postJson('/api/projects',['name'=>'Both mode','composition'=>$c])->assertSuccessful()->json();
+  $this->postJson('/api/projects/'.$p['id'].'/exports')->assertAccepted();Queue::assertPushed(RenderVideo::class);
+ }
+ public function test_existing_queued_job_does_not_render_in_browser_mode():void {
+  Queue::fake();$this->actingAs($this->user('switch-mode@example.test'));
+  $p=$this->postJson('/api/projects',['name'=>'Campaign','composition'=>$this->composition()])->assertSuccessful()->json();
+  $e=$this->postJson('/api/projects/'.$p['id'].'/exports')->assertAccepted()->json();
+  config(['studio.render_mode'=>'browser']);(new RenderVideo($e['id']))->handle();
+  $this->assertSame('failed',VideoExport::findOrFail($e['id'])->status);
+  $this->postJson('/api/exports/'.$e['id'].'/retry')->assertForbidden();
+ }
 }

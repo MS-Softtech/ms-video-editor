@@ -1,3 +1,4 @@
+import {resolveSize,nearestRatio,resizeComposition} from './design-tools.mjs';
 import {itTemplates,buildITComposition,IT_SERVICES,IT_OBJECTIVES,IT_STYLES} from './it-catalog.mjs';
 export {itTemplates,IT_SERVICES,IT_OBJECTIVES,IT_STYLES};
 import {sectorTemplates,buildSectorComposition,SECTORS,VISUAL_STYLES} from './sector-catalog.mjs';
@@ -17,9 +18,10 @@ const uid=()=>crypto.randomUUID();
 export const transform=(x,y,width,height)=>({x,y,width,height,anchorX:.5,anchorY:.5,scaleX:1,scaleY:1,rotation:0,opacity:1});
 export function makeClip(type,w,h,duration,extra={}){return {id:uid(),type,name:type[0].toUpperCase()+type.slice(1),startFrame:0,durationFrames:duration,transform:transform(w/2,h/2,w*.75,h*.3),style:{fill:'#ffffff',fontSize:Math.round(w*.065),align:'center',fit:'contain'},keyframes:[],motions:[],effects:[],...(type==='text'?{text:'Your headline'}:{}),...extra};}
 export function track(clip){return {id:uid(),kind:clip.type==='audio'?'audio':'visual',name:clip.name,hidden:false,muted:false,locked:false,clips:[clip]};}
-export function createComposition(ratio='9:16',seconds=10,templateId=null){const [w,h]=ratios[ratio]||ratios['9:16'];const durationFrames=Math.round(seconds*FPS);const tpl=templateById.get(templateId);const c={schemaVersion:1,engineVersion:'1.0.0',fps:FPS,durationFrames,seed:42,canvas:{width:w,height:h,background:tpl?.bg||'#101218'},tracks:[],transitions:[],masterAudio:{gainDb:0,muted:false}};if(!tpl)return c;if(tpl.it)return buildITComposition(c,tpl,{makeClip,track,transform,atmosphereClip});if(tpl.sector)return buildSectorComposition(c,tpl,{makeClip,track,transform,atmosphereClip});if(tpl.premium)return premiumComposition(c,tpl);if(tpl.kind==='motionpack')return motionPackComposition(c,tpl);if(tpl.kind==='background'){c.tracks.push(track(atmosphereClip(c,tpl.atmosphere,0,c.durationFrames)));return c;}return creativeComposition(c,tpl);}
+function baseComposition(ratio='9:16',seconds=10,templateId=null){const [w,h]=ratios[ratio]||ratios['9:16'];const durationFrames=Math.round(seconds*FPS);const tpl=templateById.get(templateId);const c={schemaVersion:1,engineVersion:'1.0.0',fps:FPS,durationFrames,seed:42,canvas:{width:w,height:h,background:tpl?.bg||'#101218'},tracks:[],transitions:[],masterAudio:{gainDb:0,muted:false}};if(!tpl)return c;if(tpl.it)return buildITComposition(c,tpl,{makeClip,track,transform,atmosphereClip});if(tpl.sector)return buildSectorComposition(c,tpl,{makeClip,track,transform,atmosphereClip});if(tpl.premium)return premiumComposition(c,tpl);if(tpl.kind==='motionpack')return motionPackComposition(c,tpl);if(tpl.kind==='background'){c.tracks.push(track(atmosphereClip(c,tpl.atmosphere,0,c.durationFrames)));return c;}return creativeComposition(c,tpl);}
 
 
+export function createComposition(ratio='9:16',seconds=10,templateId=null){const size=resolveSize(ratio);const base=ratios[ratio]?ratio:nearestRatio(size,ratios);const c=baseComposition(base,seconds,templateId);return c.canvas.width===size.width&&c.canvas.height===size.height?c:resizeComposition(c,size,'fit');}
 function creativeComposition(c,tpl){
  const {width:w,height:h}=c.canvas,d=c.durationFrames,add=(type,props)=>{const x=makeClip(type,w,h,d,props);c.tracks.push(track(x));return x;};
  const motion=(id,phase=motionPhase(id))=>({presetId:'text.'+id+'@1',phase,durationFrames:Math.min(24,d)});
@@ -120,7 +122,7 @@ export function multiImageTracks(c,assets,mode='converge',start=0,stagger=12){
   const x=seq?w/2:w*(.5+(col-(rowCount-1)/2)*(.8/cols)),y=seq?h*.5:h*(.5+(row-(rows-1)/2)*(.62/rows)+(mode==='cascade'?(i%2===0?-.04:.04):0));
   const size=seq?m*.86:Math.min(w*.82/cols,h*.64/rows),begin=seq?start+Math.floor(i*d/n):start+i*delay,end=seq?start+Math.floor((i+1)*d/n):c.durationFrames,len=end-begin;
   const motion={presetId:'text.'+(mode==='collage'?'zoom-snap':directions[i])+'@1',phase:'enter',durationFrames:Math.max(1,Math.min(24,Math.floor(len*.45))),params:{distance:Math.max(w,h)*1.15}};
-  const clip=makeClip('image',w,h,len,{name:a.name||'Image '+(i+1),assetId:a.id,startFrame:begin,transform:transform(x,y,size,size),style:{fit:mode==='collage'?'cover':'contain'},motions:[motion,...(mode==='cascade'?[{presetId:'text.breathing@1',phase:'emphasis',durationFrames:30}]:[]),...(seq?[{presetId:'text.fade-out@1',phase:'exit',durationFrames:Math.max(1,Math.min(12,Math.floor(len*.2)))}]:[])]});
+  const clip=makeClip('image',w,h,len,{name:a.name||'Image '+(i+1),assetId:a.id,...(a.local?{localAsset:true}:{}),startFrame:begin,transform:transform(x,y,size,size),style:{fit:mode==='collage'?'cover':'contain'},motions:[motion,...(mode==='cascade'?[{presetId:'text.breathing@1',phase:'emphasis',durationFrames:30}]:[]),...(seq?[{presetId:'text.fade-out@1',phase:'exit',durationFrames:Math.max(1,Math.min(12,Math.floor(len*.2)))}]:[])]});
   return track(clip);
  });
 }

@@ -8,13 +8,14 @@ import {promisify} from 'node:util';
 import {once} from 'node:events';
 import {chromium} from 'playwright';
 import {validateTimeline} from '../resources/js/engine.mjs';
+import {validSize} from '../resources/js/design-tools.mjs';
 
 const exec=promisify(execFile);
 const [manifestPath,out]=process.argv.slice(2);
 if(!manifestPath||!out)throw Error('Usage: node renderer/render.mjs manifest.json output.mp4');
 const data=JSON.parse(await readFile(manifestPath,'utf8')),c=data.composition;
 validateTimeline(c);
-if(c.fps!==30||![[1080,1920],[1080,1080],[1080,1350],[1920,1080]].some(([w,h])=>w===c.canvas.width&&h===c.canvas.height)||!Number.isInteger(c.durationFrames)||c.durationFrames<30||c.durationFrames>1800)throw Error('Unsupported render dimensions or duration');
+if(c.fps!==30||!validSize(c.canvas.width,c.canvas.height)||!Number.isInteger(c.durationFrames)||c.durationFrames<30||c.durationFrames>1800)throw Error('Unsupported render dimensions or duration');
 // Bound in-browser media bytes; never navigate to external or even loopback URLs.
 const visualAssets=Object.entries(data.assets).filter(([,a])=>a.mime.startsWith('image/')||a.mime.startsWith('video/'));
 let bytes=0;for(const [,a] of visualAssets){const info=await stat(a.path);if(!info.isFile()||info.size>50*1024**2)throw Error('Invalid asset size');bytes+=info.size;}

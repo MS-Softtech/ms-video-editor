@@ -2,6 +2,20 @@
 
 A non-AI, programmable social advertisement editor. Laravel 13 + React 19.3.1 + a shared deterministic Canvas 2D engine, Chromium and FFmpeg. This is an **incremental engineering implementation**, not yet a complete production implementation of the blueprint.
 
+## Deployment modes (shared hosting or VPS)
+
+```dotenv
+STUDIO_RENDER_MODE=browser
+```
+
+| Value | Media storage | Export |
+|---|---|---|
+| `server` (default) | Private server disk | Queued MP4 (Node/Chromium/FFmpeg) |
+| `browser` | Local IndexedDB for new media | Device MP4 if supported, otherwise WebM |
+| `both` | Private server disk for new media | Choose server or browser export |
+
+For shared hosting, build locally using `npm ci && npm run build`, install PHP dependencies with `composer install --no-dev --optimize-autoloader`, deploy Laravel with only its `public/` directory exposed, use HTTPS and MySQL, configure `.env` (including unique admin credentials or blank ADMIN_EMAIL/ADMIN_PASSWORD), generate APP_KEY only for a new installation, and run `php artisan migrate --force` and `php artisan optimize:clear && php artisan config:cache`. Do not run the server rendering worker or full local setup scripts on shared hosting. Node, Chromium and FFmpeg are not needed at runtime in browser mode; PHP/Laravel dependencies still apply. Obtain hosting provider approval. Stop existing queue workers before switching to browser mode; restart workers after switching back to server/both. Existing projects remain intact. Browser media stays on the original device and browser; keep source files. Browser mode stores only metadata on the server for new media; older uploaded files are not moved/deleted. Browser export is real-time and codec/device dependent; MP4 is not available on every browser. Use server rendering for exact 30 fps output.
+
 ## Requirements
 
 - PHP 8.3+ (8.4 recommended), Composer 2; standard Laravel PHP extensions including PDO SQLite or PDO MySQL, mbstring, fileinfo, openssl, XML and cURL.
@@ -45,7 +59,7 @@ npm run test:render -- /tmp/ms-studio-smoke.mp4
 ffprobe -v error -show_streams /tmp/ms-studio-smoke.mp4
 ```
 
-GitHub Actions runs dependency installation, unit tests, Vite build, PHP feature tests, Chromium transition pixel tests and the actual MP4 worker smoke test on push. The initial application commit passed its original CI workflow. Dependency lock files are not present because dependency downloads were blocked in the authoring environment; generate and review them on the first connected installation before production deployment. The worker smoke test generates synthetic image/video/audio fixtures, invokes the production Node renderer, verifies the MP4 streams and checks independent video clip timing by sampling decoded output pixels. It does not execute Laravel’s queue end to end.
+GitHub Actions runs dependency installation, unit tests, Vite build, PHP feature tests, Chromium transition pixel tests and the actual MP4 worker smoke test on push. The initial application commit passed its original CI workflow. Dependency lock files are committed; use composer install and npm ci for reproducible builds. The worker smoke test generates synthetic image/video/audio fixtures, invokes the production Node renderer, verifies the MP4 streams and checks independent video clip timing by sampling decoded output pixels. It does not execute Laravel’s queue end to end.
 
 ## Architecture
 
