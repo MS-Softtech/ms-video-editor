@@ -1,3 +1,33 @@
+# Modern editor increment — December 2026
+
+The original Laravel/React editor and the rendering pipeline are retained. This increment focuses on discoverable controls and direct interaction, not a pixel-for-pixel reproduction of a third-party editor.
+
+| Area | New implementation |
+|---|---|
+| Workspace | Dark editing layout, icon tool rail, searchable visual media cards, separate Audio browser, collapsible properties, adaptive smaller viewport layout |
+| Timeline | Drag clip timing on its existing track, left/right trim handles, snap to nearby clip edges/playhead, 1–8x timeline zoom, track locks, visible keyframe markers, drag assets from library to a new track at drop position |
+| Canvas | Hit-test active layers, select and drag positions, bottom-right resize and rotation handles, preview selection overlay excluded from output |
+| Keyframes | Set/remove/jump to clip-local points for eight existing transform properties with easing, server and engine validation |
+| Media | Manual source crop percentages, flip, contain/cover/stretch; brightness, contrast, saturation, hue controls evaluated in the shared engine |
+| Text | Alignment, bold/italic, line spacing and outline rendered by the shared engine |
+| Audio | Best-effort in-browser playback of explicit audio tracks and opted-in video audio; gain, fades and mute reflected in playback; renderer continues to handle final encoding |
+| Shortcuts | Space play/pause, arrows seek, S split, Delete, Escape, Ctrl/Cmd+S, Ctrl/Cmd+Z/Shift+Z |
+| Verification | Six added unit tests for editing commands plus a Playwright workflow (registration, create, text, canvas drag, trim, save and zoom). Expanded CI runs these in addition to the prior backend/renderer tests. New commit results must be checked before declaring them passed. |
+
+Interaction limits: timeline dragging is same-track, with invalid overlaps rejected; linked transitions must be removed before moving/trimming; direct transform gestures on clips with existing keyframes are disabled in favor of the keyframe panel. Canvas selection uses transformed rectangular bounds, not per-pixel transparency. Crop uses numeric insets, not draggable crop handles. Preview audio is best-effort and does not guarantee sample-accurate synchronization or match export limiting exactly. Browser/mobile gesture behavior and the visual polish need real-device review.
+
+## Remaining KineMaster-style non-AI scope (not implemented as part of this increment)
+
+- Multi-select and group editing, cross-track and ripple edits, magnetic primary track, copy/paste, trim at playhead commands, adjustable timeline height, virtualized filmstrips and real waveform display.
+- Visual crop handles, corner pin/perspective, blending modes with transition semantics, green-screen chroma key, advanced masking, speed changes and speed curves, reverse, freeze-frame, stabilization, advanced effects, motion curves and animation thumbnails.
+- Voiceover recording, audio extraction as editable track, audio EQ/reverb, volume envelope automation, pitch-preserving speed, independent clip and master metering; precise preview/audio synchronization.
+- More licensed templates, stickers, fonts, music and graphics, subtitle editing, drawing/handwriting, true asset library with metadata and rights tracking.
+- Export settings (720p/4K, 60 fps, custom bitrate, H.265, GIF), mobile UX testing, multi-workspace roles, production quotas and isolation, project versions/brand kits, dependency lockfiles and security/load tests.
+
+AI remains out of scope. The reference for feature planning is https://www.kinemaster.com/features; no proprietary source, brand assets or media are copied.
+
+---
+
 # Implementation status — audited increment
 
 ## Repository audit and verification (December 2026)

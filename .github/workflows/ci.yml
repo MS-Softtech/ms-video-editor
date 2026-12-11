@@ -27,3 +27,12 @@ jobs:
       - run: vendor/bin/phpunit
       - run: npm run test:transitions
       - run: npm run test:worker
+      - name: Browser editor workflow
+        run: |
+          touch database/database.sqlite
+          DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/database.sqlite" php artisan migrate --force
+          DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/database.sqlite" php artisan serve --host=127.0.0.1 --port=8000 > /tmp/studio-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/studio-server.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000 > /dev/null && break; sleep 1; done
+          npm run test:editor

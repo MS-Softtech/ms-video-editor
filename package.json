@@ -5,11 +5,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node --test tests/engine.test.mjs",
+    "test": "node --test tests/engine.test.mjs tests/editor-tools.test.mjs",
     "install:browser": "playwright install chromium",
     "test:render": "node tests/render-smoke.mjs",
     "test:transitions": "node tests/transition-browser.mjs",
-    "test:worker": "node tests/worker-smoke.mjs"
+    "test:worker": "node tests/worker-smoke.mjs",
+    "test:editor": "node tests/editor-browser.mjs"
   },
   "dependencies": {
     "react": "19.3.1",
