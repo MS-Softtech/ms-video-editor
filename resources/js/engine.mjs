@@ -333,6 +333,7 @@ function drawClip(ctx,c,clip,frame,assets){const t=motionState(clip,frame),w=cla
  if(!s.outlineOnly)ctx.fillText(l,x,y,w);ctx.restore();});
  }
  if(['image','video'].includes(clip.type)&&(clip.type==='video'?videoInstances.get(assets)?.get(clip.id):assets[clip.assetId]))fitImage(ctx,clip.type==='video'?videoInstances.get(assets).get(clip.id):assets[clip.assetId],w,h,s.fit,s);
+ if(clip.assetSlot&&['image','video'].includes(clip.type)){ctx.filter='none';ctx.shadowBlur=0;ctx.fillStyle='#273345';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#8195ad';ctx.lineWidth=Math.max(1,Math.min(w,h)*.012);ctx.setLineDash([Math.max(2,w*.025),Math.max(2,w*.015)]);ctx.strokeRect(w*.04,h*.04,w*.92,h*.92);ctx.setLineDash([]);ctx.font='bold '+Math.max(8,Math.min(42,w*.065,h*.14))+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e2ebf5';ctx.fillText('Attach '+clip.type,w/2,h*.46,w*.8);ctx.font=Math.max(8,Math.min(24,w*.045,h*.09))+'px Arial';ctx.fillText(clip.name||clip.assetSlot,w/2,h*.61,w*.8);}
  ctx.filter='none';ctx.shadowBlur=0;
  if(fx.includes('vignette')){const g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.15,w/2,h/2,Math.max(w,h)*.65);g.addColorStop(0,'#00000000');g.addColorStop(1,'#000000bb');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
  if(fx.includes('color-tint')){ctx.fillStyle='#bf955733';ctx.fillRect(0,0,w,h);}

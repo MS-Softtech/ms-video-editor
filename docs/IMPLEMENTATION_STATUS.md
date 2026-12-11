@@ -1,3 +1,9 @@
+# JSON Studio
+
+Added compact template recipes, full portable project JSON, validation/preview, separate project import, required media slots and optional artwork replacement. All 4,511 templates passed a pre-commit JavaScript recipe/full-manifest round-trip harness. New Node, PHP and browser integration tests are included; full release CI must be checked separately. Both rendering modes and original editor remain available. See [JSON Studio](JSON_STUDIO.md).
+
+---
+
 # Dual rendering deployment modes
 
 Combined the owner's main commit 9651948d94206ac192014068c34624ccf4844d23 and the responsive-design branch 17426f972185a1bfd6542a8154d51534c819fcbb in an additive merge commit. Both predecessors passed CI. The owner's setup scripts, admin migration, model update, render error logging and dependency lock files are retained.

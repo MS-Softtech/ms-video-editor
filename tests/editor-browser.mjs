@@ -84,5 +84,19 @@ try{
  await page.locator('.tools').getByRole('button',{name:'Shapes',exact:true}).click();
  await page.getByRole('button',{name:'Star',exact:true}).click();
  await page.getByRole('button',{name:'Align left',exact:true}).click();
+ await page.locator('.editor-bar').getByRole('button',{name:'Projects',exact:true}).click();
+ await page.getByRole('button',{name:'Templates',exact:true}).click();
+ await page.getByRole('button',{name:'IT & Software',exact:true}).click();
+ await page.getByLabel('IT service',{exact:true}).selectOption('software');
+ await page.locator('.creative-template-card').first().getByRole('button',{name:'JSON',exact:true}).click();
+ const source=page.getByRole('textbox',{name:'Project JSON',exact:true});await source.waitFor();
+ const recipe=JSON.parse(await source.inputValue());recipe.name='JSON smoke project';const layer=recipe.layers.find(x=>x.text);layer.text='CUSTOM JSON HEADLINE';layer.animations=[{preset:'fly-from-left',seconds:.8}];
+ await source.fill(JSON.stringify(recipe));await page.getByRole('button',{name:'Validate & preview',exact:true}).click();await page.getByRole('button',{name:'Create project from JSON',exact:true}).click();
+ await page.locator('.pro-editor').waitFor();
+ const jsonProject=await page.evaluate(async()=>{const all=await(await fetch('/api/projects',{headers:{Accept:'application/json'}})).json();const p=all.find(x=>x.name==='JSON smoke project');return(await fetch('/api/projects/'+p.id,{headers:{Accept:'application/json'}})).json();});
+ assert.ok(jsonProject.composition.tracks.flatMap(t=>t.clips).some(x=>x.text==='CUSTOM JSON HEADLINE'&&x.motions[0].presetId==='text.fly-from-left@1'));
+ await page.locator('.editor-bar').getByRole('button',{name:'JSON',exact:true}).click();assert.equal(JSON.parse(await page.getByRole('textbox',{name:'Project JSON',exact:true}).inputValue()).format,'ms-studio-project');
+ await page.getByRole('button',{name:'Close JSON Studio',exact:true}).click();
+ await page.locator('.tools').getByRole('button',{name:'Attach media',exact:true}).click();await page.locator('.json-slot').first().waitFor();
  assert.deepEqual(errors,[]);console.log('Editor workflow passed: sign-in, project, text, canvas drag, trim, save, zoom.');
 }finally{await browser.close();}

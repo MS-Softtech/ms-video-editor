@@ -23,7 +23,7 @@ async function mixAudio(c,items,byId,ac,signal){
 }
 const delay=ms=>new Promise(r=>setTimeout(r,Math.max(0,ms)));
 export async function renderInBrowser(c,assets,{format='mp4',signal,onProgress=()=>{}}={}){
- validateTimeline(c);if(!validSize(c.canvas.width,c.canvas.height)||c.fps!==30||c.durationFrames<30||c.durationFrames>1800)throw Error('Unsupported canvas or duration');
+ validateTimeline(c);if(c.tracks.some(t=>t.clips.some(x=>x.assetSlot)))throw Error('Attach all required media slots before exporting.');if(!validSize(c.canvas.width,c.canvas.height)||c.fps!==30||c.durationFrames<30||c.durationFrames>1800)throw Error('Unsupported canvas or duration');
  if(!globalThis.isSecureContext)throw Error('Browser export requires HTTPS or localhost.');
  const option=browserExportOptions(c).find(x=>x.id===format);if(!option)throw Error('This browser cannot encode '+format.toUpperCase()+'. Select a supported format or use server rendering.');
  const byId=new Map(assets.map(a=>[a.id,a])),used=new Set(),visual=new Set(),items=audibleClips(c);

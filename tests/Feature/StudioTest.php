@@ -72,4 +72,14 @@ class StudioTest extends TestCase {
   $this->assertSame('failed',VideoExport::findOrFail($e['id'])->status);
   $this->postJson('/api/exports/'.$e['id'].'/retry')->assertForbidden();
  }
+ public function test_portable_json_validation_and_pending_slots():void {
+  Queue::fake();$this->actingAs($this->user('portable-json@example.test'));
+  $c=$this->composition();$clip=['id'=>(string)Str::uuid(),'type'=>'image','assetSlot'=>'media-1','startFrame'=>0,'durationFrames'=>150,'transform'=>['x'=>540,'y'=>960,'width'=>300,'height'=>300,'opacity'=>1,'rotation'=>0]];$c['tracks']=[['id'=>(string)Str::uuid(),'kind'=>'visual','clips'=>[$clip]]];
+  $this->postJson('/api/projects/validate-json',['name'=>'Portable','composition'=>$c])->assertOk()->assertJsonPath('valid',true);
+  $this->assertDatabaseMissing('projects',['name'=>'Portable']);
+  $p=$this->postJson('/api/projects',['name'=>'Portable','composition'=>$c])->assertSuccessful()->assertJsonPath('composition.tracks.0.clips.0.assetSlot','media-1')->json();
+  $this->postJson('/api/projects/'.$p['id'].'/exports')->assertUnprocessable();Queue::assertNothingPushed();
+  $c['tracks'][0]['clips'][0]['assetId']=(string)Str::uuid();$this->postJson('/api/projects/validate-json',['name'=>'Invalid','composition'=>$c])->assertUnprocessable();
+  unset($c['tracks'][0]['clips'][0]['assetSlot']);$this->postJson('/api/projects/validate-json',['name'=>'Invalid','composition'=>$c])->assertUnprocessable();
+ }
 }
