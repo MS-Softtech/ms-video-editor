@@ -1,6 +1,7 @@
 // Full editor interaction smoke test against a running Laravel application.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 const browser=await chromium.launch({headless:true});
 try{
  const page=await browser.newPage({viewport:{width:1440,height:900}});
@@ -98,5 +99,32 @@ try{
  await page.locator('.editor-bar').getByRole('button',{name:'JSON',exact:true}).click();assert.equal(JSON.parse(await page.getByRole('textbox',{name:'Project JSON',exact:true}).inputValue()).format,'ms-studio-project');
  await page.getByRole('button',{name:'Close JSON Studio',exact:true}).click();
  await page.locator('.tools').getByRole('button',{name:'Attach media',exact:true}).click();await page.locator('.json-slot').first().waitFor();
+ await page.locator('.editor-bar').getByRole('button',{name:'Projects',exact:true}).click();
+ await page.getByRole('button',{name:'Templates',exact:true}).click();
+ for(const width of [1649,1280,390]){
+  await page.setViewportSize({width,height:930});
+  const card=page.locator('.creative-template-card').first();await card.waitFor();
+  const fits=await card.locator('.template-actions button').evaluateAll(nodes=>nodes.map(b=>{const r=document.createRange();r.selectNodeContents(b);const bb=b.getBoundingClientRect(),rr=r.getBoundingClientRect();return {name:b.textContent.trim(),fits:rr.left>=bb.left-1&&rr.right<=bb.right+1&&rr.top>=bb.top-1&&rr.bottom<=bb.bottom+1};}));
+  assert.equal(fits.length,3);assert.ok(fits.every(x=>x.fits),JSON.stringify({width,fits}));
+ }
+ await page.setViewportSize({width:1440,height:900});
+ await page.locator('.nav').getByRole('button',{name:'JSON Studio',exact:true}).click();
+ await page.locator('.json-library-page').waitFor();
+ async function downloaded(button){const ready=page.waitForEvent('download');await page.getByRole('button',{name:button,exact:true}).click();const d=await ready;return {name:d.suggestedFilename(),text:await readFile(await d.path(),'utf8')};}
+ const lib=await downloaded('Download Core component library');assert.equal(lib.name,'core-components.json');assert.equal(JSON.parse(lib.text).counts.templates,4511);
+ for(const [label,file] of [['Download Template rules','template-rules.md'],['Download Make an original template','make-template.md'],['Download Existing template JSON guide','existing-template-json.md'],['Download Complete template catalog','template-catalog.md']]){const d=await downloaded(label);assert.equal(d.name,file);assert.ok(d.text.startsWith('# '));}
+ await page.getByLabel('Search existing templates',{exact:true}).fill('it-security-lead-glass-multi');
+ await page.getByLabel('Existing template',{exact:true}).selectOption('it-security-lead-glass-multi');
+ const guide=await downloaded('Download template layer guide (MD)');assert.ok(guide.text.includes('it-security-lead-glass-multi'));
+ const quick=await downloaded('Download quick JSON');assert.equal(JSON.parse(quick.text).templateId,'it-security-lead-glass-multi');
+ const full=await downloaded('Download full JSON');assert.equal(JSON.parse(full.text).format,'ms-studio-project');
+ await page.getByRole('button',{name:'Load quick JSON',exact:true}).click();await page.waitForFunction(()=>JSON.parse(document.querySelector('.json-source textarea').value||'{}').templateId==='it-security-lead-glass-multi');
+ await page.getByRole('button',{name:'Load original starter',exact:true}).click();
+ await page.waitForFunction(()=>JSON.parse(document.querySelector('.json-source textarea').value||'{}').name==='Original advertisement');
+ await page.getByRole('button',{name:'Validate & preview',exact:true}).click();
+ await page.locator('.json-inline-studio canvas').waitFor();
+ await page.getByRole('button',{name:'Play preview',exact:true}).click();await page.getByRole('button',{name:'Pause preview',exact:true}).click();
+ await page.getByRole('button',{name:'Create project from JSON',exact:true}).click();await page.locator('.pro-editor').waitFor();
+ await page.getByRole('button',{name:'Attach media now',exact:true}).click();await page.locator('.json-slot').first().waitFor();assert.match(await page.locator('.json-slot').first().innerText(),/Your product photo/);
  assert.deepEqual(errors,[]);console.log('Editor workflow passed: sign-in, project, text, canvas drag, trim, save, zoom.');
 }finally{await browser.close();}

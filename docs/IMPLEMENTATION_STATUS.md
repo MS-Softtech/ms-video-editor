@@ -1,3 +1,9 @@
+# JSON Studio authoring kit
+
+Added a dedicated dashboard JSON Studio page with six reference downloads (live component JSON, rules MD, creation MD, existing-template MD, catalog MD/JSON), searchable paginated selection of all templates, selected quick/full JSON and per-template MD layer guide, original starter generation and on-page editable JSON with validation, animated playback, scrubbing and new-project creation. Template card buttons now use two secondary actions on the first row and a full-width primary action, retaining all labels on narrow cards. No new dependencies, schema migrations or rendering changes. The component reference is generated from existing preset exports; it documents supported authoring values rather than adding new components. Custom original designs are reusable project JSON files, not automatically published to the global gallery. Prior JSON release CI passed. Pre-commit JS checks validated 60 original starter combinations and 41 representative layer guides, and the catalog contains all 4,511 IDs. Added Node/browser tests; full new release CI must be verified.
+
+---
+
 # JSON Studio
 
 Added compact template recipes, full portable project JSON, validation/preview, separate project import, required media slots and optional artwork replacement. All 4,511 templates passed a pre-commit JavaScript recipe/full-manifest round-trip harness. New Node, PHP and browser integration tests are included; full release CI must be checked separately. Both rendering modes and original editor remain available. See [JSON Studio](JSON_STUDIO.md).
