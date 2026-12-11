@@ -1,4 +1,16 @@
 <?php
 namespace App\Models;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-class User extends Authenticatable { protected $fillable=['name','email','password']; protected $hidden=['password','remember_token']; protected function casts(): array { return ['password'=>'hashed','is_admin'=>'boolean']; } }
+class User extends Authenticatable {
+ public const FEATURES=['templates','json','ai','media','export'];
+ protected $attributes=['is_active'=>true,'is_admin'=>false,'auth_version'=>0];
+ protected $fillable=['name','email','password'];
+ protected $hidden=['password','remember_token','google_id','auth_version','feature_access'];
+ protected function casts():array{return ['password'=>'hashed','is_admin'=>'boolean','is_active'=>'boolean','email_verified_at'=>'datetime','feature_access'=>'array','auth_version'=>'integer'];}
+ public function featureAllowed(string $key):bool{
+  if(!in_array($key,self::FEATURES,true))return false;
+  return $this->is_active&&($this->is_admin||($this->feature_access[$key]??true)===true);
+ }
+ public function features():array{return array_combine(self::FEATURES,array_map(fn($key)=>$this->is_admin||($this->feature_access[$key]??true)===true,self::FEATURES));}
+ public function accountInfo():array{return $this->only(['id','name','email','is_admin','is_active','email_verified_at','created_at'])+['features'=>$this->features(),'google_connected'=>!empty($this->google_id)];}
+}

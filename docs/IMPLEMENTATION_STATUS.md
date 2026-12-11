@@ -1,3 +1,9 @@
+# User management and verified signup
+
+Added active account status, email OTP registration, Google authorization code/PKCE signup and sign-in, explicit account linking, module-level access control, session revocation, protected admin management UI, interactive administrator provisioning and SMTP/OAuth configuration documentation. Existing users and projects are preserved. New migration required; no dependency changes. Fixed previous AI website test's missing Mockery dependency. Added PHP/browser tests; live SMTP, OAuth, and full CI need verification. See [User management](USER_MANAGEMENT.md).
+
+---
+
 # General-purpose AI briefs and public website references
 
 Preserves owner commit 8cde987 (previous CI passed). Added default automatic template/original routing, bounded cached website retrieval with public-only DNS/IP pinning and explicit failure reporting, source-informed template selection, mandatory generated-copy coverage, placeholder detection and a text review panel. One AI call per uncached generation; no paid search, no new dependencies or migrations. Eight representative briefs were checked using the JavaScript compiler harness; complete copy audits passed and omitted edits were detected. New mocked PHP/browser tests are included. Live website retrieval, provider inference and full release CI require verification. See AI_STUDIO.md for supported source limitations.

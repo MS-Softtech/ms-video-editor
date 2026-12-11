@@ -1,3 +1,4 @@
+import {verifySignup} from './browser-signup.mjs';
 // Full editor interaction smoke test against a running Laravel application.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -9,9 +10,10 @@ try{
  await page.goto(process.env.STUDIO_TEST_URL||'http://127.0.0.1:8000');
  await page.getByRole('button',{name:'Create an account',exact:true}).click();
  await page.locator('input[name=name]').fill('Editor test');
- await page.locator('input[name=email]').fill('editor-'+crypto.randomUUID()+'@example.test');
+ const signupEmail='editor-'+crypto.randomUUID()+'@example.test';await page.locator('input[name=email]').fill(signupEmail);
  await page.locator('input[name=password]').fill('test-password-12345');
  await page.getByRole('button',{name:'Create account',exact:true}).click();
+ await verifySignup(page,signupEmail);
  await page.getByRole('button',{name:'+ New project',exact:true}).click();
  await page.getByRole('button',{name:'Create project',exact:true}).click();
  await page.locator('.pro-editor').waitFor();
@@ -127,7 +129,7 @@ try{
  await page.getByRole('button',{name:'Create project from JSON',exact:true}).click();await page.locator('.pro-editor').waitFor();
  await page.getByRole('button',{name:'Attach media now',exact:true}).click();await page.locator('.json-slot').first().waitFor();assert.match(await page.locator('.json-slot').first().innerText(),/Your product photo/);
  await page.locator('.editor-bar').getByRole('button',{name:'Projects',exact:true}).click();
- assert.equal(await page.locator('.nav').getByRole('button',{name:'AI Studio',exact:true}).count(),0);
+ assert.equal(await page.locator('.nav').getByRole('button',{name:'AI Studio',exact:true}).count(),1);
  // UI integration with a mocked model; the real API adapters and flag are tested in PHP.
  await page.route('**/api/session',async route=>{const response=await route.fetch();await route.fulfill({response,json:{...await response.json(),aiEnabled:true,aiProvider:'gemini',aiModel:'mock-model'}});});
  let aiCalls=0,researchCalls=0;
@@ -143,5 +145,24 @@ try{
  const aiProject=await page.evaluate(async()=>{const all=await(await fetch('/api/projects',{headers:{Accept:'application/json'}})).json();const p=all.find(x=>x.name==='AI browser test');return(await fetch('/api/projects/'+p.id,{headers:{Accept:'application/json'}})).json();});
  assert.ok(aiProject.composition.tracks.flatMap(t=>t.clips).some(x=>x.text==='AI GENERATED HEADLINE'));
  assert.ok(aiProject.composition.tracks.flatMap(t=>t.clips).some(x=>x.assetSlot));
+ await page.unroute('**/api/session');
+ const admin=await browser.newPage({viewport:{width:1440,height:900}});
+ await admin.goto(process.env.STUDIO_TEST_URL||'http://127.0.0.1:8000');
+ await admin.locator('input[name=email]').fill('ci-admin@example.test');
+ await admin.locator('input[name=password]').fill('ci-test-admin-password');
+ await admin.getByRole('button',{name:'Sign in',exact:true}).click();
+ await admin.getByRole('button',{name:'User management',exact:true}).click();
+ await admin.getByLabel('Search users',{exact:true}).fill(signupEmail);
+ await admin.getByRole('button',{name:'Search',exact:true}).click();
+ const member=admin.locator('.account-user').filter({hasText:signupEmail});
+ await member.waitFor();
+ await member.getByLabel('AI Studio '+signupEmail,{exact:true}).uncheck();
+ await member.getByRole('button',{name:'Save access',exact:true}).click();
+ await admin.getByRole('status').filter({hasText:'Saved access'}).waitFor();
+ await page.reload();await page.locator('.nav').waitFor();
+ assert.equal(await page.locator('.nav').getByRole('button',{name:'AI Studio',exact:true}).count(),0);
+ admin.on('dialog',d=>d.accept());await member.getByLabel('Active '+signupEmail,{exact:true}).uncheck();
+ await member.getByRole('button',{name:'Save access',exact:true}).click();await admin.getByRole('status').filter({hasText:'Saved access'}).waitFor();
+ await page.reload();await page.getByRole('button',{name:'Sign in',exact:true}).waitFor();await admin.close();
  assert.deepEqual(errors,[]);console.log('Editor workflow passed: sign-in, project, text, canvas drag, trim, save, zoom.');
 }finally{await browser.close();}

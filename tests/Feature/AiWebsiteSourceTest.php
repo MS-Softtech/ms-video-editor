@@ -49,15 +49,15 @@ class AiWebsiteSourceTest extends TestCase {
  public function test_research_and_generation_use_website_source_without_extra_model_call():void{
   $this->actingAs(User::create(['name'=>'Source tester','email'=>'source@example.test','password'=>'test-password-123']));
   config(['ai_studio.enabled'=>true,'ai_studio.website_enabled'=>true,'ai_studio.provider'=>'gemini','ai_studio.model'=>'test-model','ai_studio.api_key'=>'test-key','ai_studio.base_url'=>'','ai_studio.cache_enabled'=>false]);
-  $source=$this->mock(AiWebsiteSource::class);
-  $source->shouldReceive('research')->twice()->andReturn(['url'=>'https://example.org/','text'=>'Nova Bakery: fresh bread and custom cakes for celebrations.']);
+  $source=new class extends AiWebsiteSource {public int $calls=0;public function research(string $prompt,int $userId):?array{$this->calls++;return ['url'=>'https://example.org/','text'=>'Nova Bakery: fresh bread and custom cakes for celebrations.'];}};
+  $this->app->instance(AiWebsiteSource::class,$source);
   $prompt='Create a bakery ad from https://example.org/';
   $plan=['version'=>1,'mode'=>'original','name'=>'Bakery ad','layers'=>[['kind'=>'text','label'=>'Headline','text'=>'Fresh bread and custom cakes','x'=>500,'y'=>200,'w'=>800,'h'=>100]]];
   Http::fake(['*'=>Http::response(['candidates'=>[['content'=>['parts'=>[['text'=>json_encode($plan)]]]]]],200)]);
   $this->postJson('/api/ai/research',['prompt'=>$prompt])->assertOk()->assertJsonPath('source.url','https://example.org/');
   Http::assertNothingSent();
   $this->postJson('/api/ai/generate',['prompt'=>$prompt,'websiteResearch'=>true,'mode'=>'original','size'=>'9:16','seconds'=>10,'context'=>['vocabulary'=>['enter'=>['fade-up']]]])->assertOk()->assertJsonPath('source.url','https://example.org/');
-  Http::assertSentCount(1);
+  Http::assertSentCount(1);$this->assertSame(2,$source->calls);
   Http::assertSent(function($r){$input=json_decode($r['contents'][0]['parts'][0]['text'],true);return str_contains($input['websiteSource']['text'],'Nova Bakery');});
  }
  public function test_research_is_hidden_when_ai_disabled():void{

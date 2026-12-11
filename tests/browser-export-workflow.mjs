@@ -1,3 +1,4 @@
+import {verifySignup} from './browser-signup.mjs';
 // Actual Laravel browser mode, local IndexedDB media, download, and FFprobe verification.
 import {chromium} from 'playwright';
 import {mkdtemp,rm} from 'node:fs/promises';
@@ -12,9 +13,10 @@ try{
  await page.goto(process.env.STUDIO_TEST_URL||'http://127.0.0.1:8001');
  await page.getByRole('button',{name:'Create an account',exact:true}).click();
  await page.locator('input[name=name]').fill('Browser mode test');
- await page.locator('input[name=email]').fill('browser-'+crypto.randomUUID()+'@example.test');
+ const signupEmail='browser-'+crypto.randomUUID()+'@example.test';await page.locator('input[name=email]').fill(signupEmail);
  await page.locator('input[name=password]').fill('test-password-12345');
  await page.getByRole('button',{name:'Create account',exact:true}).click();
+ await verifySignup(page,signupEmail);
  await page.getByRole('button',{name:'+ New project',exact:true}).click();
  await page.getByLabel('Name',{exact:true}).fill('Local export test');
  await page.getByLabel('Canvas size',{exact:true}).selectOption('custom');

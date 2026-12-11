@@ -10,7 +10,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: mbstring, pdo_sqlite, fileinfo, openssl
+          extensions: mbstring, pdo_sqlite, fileinfo, openssl, curl, dom
           tools: composer:v2
       - uses: actions/setup-node@v4
         with:
@@ -53,15 +53,15 @@ jobs:
       - name: Browser editor workflow
         run: |
           touch database/database.sqlite
-          DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/database.sqlite" php artisan migrate --force
-          DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/database.sqlite" php artisan serve --host=127.0.0.1 --port=8000 > /tmp/studio-server.log 2>&1 &
+          ADMIN_EMAIL=ci-admin@example.test ADMIN_PASSWORD=ci-test-admin-password DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/database.sqlite" php artisan migrate --force
+          AI_ENABLED=true APP_ENV=testing MAIL_MAILER=log MAIL_FROM_ADDRESS=studio@example.test LOG_CHANNEL=single LOG_LEVEL=debug DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/database.sqlite" php artisan serve --host=127.0.0.1 --port=8000 > /tmp/studio-server.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true; cat /tmp/studio-server.log' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000 > /dev/null && break; sleep 1; done
           npm run test:editor
       - name: Browser-only rendering and local media workflow
         run: |
-          STUDIO_RENDER_MODE=browser DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/database.sqlite" php artisan serve --host=127.0.0.1 --port=8001 > /tmp/studio-browser.log 2>&1 &
+          STUDIO_RENDER_MODE=browser APP_ENV=testing MAIL_MAILER=log MAIL_FROM_ADDRESS=studio@example.test LOG_CHANNEL=single LOG_LEVEL=debug DB_CONNECTION=sqlite DB_DATABASE="$PWD/database/database.sqlite" php artisan serve --host=127.0.0.1 --port=8001 > /tmp/studio-browser.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true; cat /tmp/studio-browser.log' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8001 > /dev/null && break; sleep 1; done

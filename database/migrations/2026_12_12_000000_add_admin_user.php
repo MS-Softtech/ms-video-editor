@@ -26,8 +26,8 @@ return new class extends Migration {
         if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new RuntimeException('ADMIN_EMAIL is not a valid email address.');
         }
-        if (strlen($password) < 7) {
-            throw new RuntimeException('ADMIN_PASSWORD must be at least 7 characters.');
+        if (strlen($password) < 12) {
+            throw new RuntimeException('ADMIN_PASSWORD must be at least 12 characters.');
         }
 
         $now = now();
