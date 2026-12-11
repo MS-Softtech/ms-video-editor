@@ -1,3 +1,14 @@
+# Motion pack and animated background update
+
+- 52 motion presets (12 additional directional and dynamic presets); full-frame travel is supported, with direction, distance and duration controls. Existing motion IDs remain valid.
+- 10 new deterministic animated background layers: starfield, fire, hearts, confetti, snow, bubbles, gold dust, fireworks, light rays and neon grid. These are procedural Canvas graphics (not real fire footage or a particle-physics simulation). Background opacity, color (where supported), speed and intensity controls are available. Fire and confetti use fixed palette accents.
+- Multi-image tool: upload/select 2–6 photos, specify ordered entry timing, choose converge, slideshow, collage or cascade. Each image is an independent clip and creation is one undoable command. Uses existing timeline limits. No flattening of source photos.
+- Ten new motion-pack templates each contain three replaceable illustrated product layers, styled animated typography, a decorative background and CTA. Also added 12 new motion examples and 10 background examples. Total 143 templates, including 17 existing campaigns and 10 new multi-image packs. Existing saved projects are retained.
+- New tests cover directional endpoints, image identity/sequence, manifest validity, background animation/zero intensity and actual rendered image convergence; CI saves template screenshots. Prior premium-template workflow 48761151229 completed successfully; new results must be checked independently.
+- Mobile-responsive multi-image selection and dedicated icon tabs. No AI, external media dependency or photo-realistic fluid simulation. Final visual/device review remains necessary.
+
+---
+
 # Art-directed campaign template refresh
 
 The 17 campaign templates have been rebuilt as actual multi-scene motion compositions. All 94 text-design, animation, effect and transition examples remain available separately (111 total templates). Existing saved projects are not migrated or overwritten.

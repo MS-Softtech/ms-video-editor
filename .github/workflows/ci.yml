@@ -30,6 +30,11 @@ jobs:
       - run: npm run test:transitions
       - run: npm run test:creative
       - run: npm run test:premium
+      - run: npm run test:motion-pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motion-pack-previews
+          path: test-artifacts/motion-packs/
       - uses: actions/upload-artifact@v4
         with:
           name: premium-campaign-previews
