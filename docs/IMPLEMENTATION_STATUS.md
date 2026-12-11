@@ -1,3 +1,16 @@
+# Art-directed campaign template refresh
+
+The 17 campaign templates have been rebuilt as actual multi-scene motion compositions. All 94 text-design, animation, effect and transition examples remain available separately (111 total templates). Existing saved projects are not migrated or overwritten.
+
+- Every campaign has a dedicated original Canvas vector illustration (perfume, smartphone, plated food, handbag, house, skincare, jewelry, shoe, landscape, gift, coffee, headphones, ticket, rings, car, book, burger), palette, layout, brand, distinct opening/hero/closing copy and CTA.
+- Six cinematic background treatments, editable art and color layers, portrait/square/landscape geometry, staggered scene entrances and exits. Ten editable tracks with 14 clips; no remote image dependencies or external brand assets.
+- Product artwork can be replaced directly with an uploaded image/video from the inspector. The shared rendering engine also draws the artwork in exported MP4; it is not a thumbnail-only treatment.
+- Larger gallery cards, clear campaign/preset categories, one active thumbnail playback at a time, and a modal preview with scrub, pause/play, aspect ratio and duration controls. Mobile layout uses two-column cards.
+- Added manifest checks across four ratios and five durations, Chromium scene-frame determinism/uniqueness checks and CI image artifacts of the 17 actual rendered covers.
+- Prior creative-gallery CI run 48757057226 completed successfully. New commit requires its own CI results. No AI, external stock photography or photorealistic 3D rendering added: the built-in artwork is stylized vector illustration. Commercial photography/video can be supplied by the creator. Subjective creative quality still requires human visual review.
+
+---
+
 # Creative gallery and responsive editing update — December 2026
 
 This update adds contextual creative controls to the existing studio, without any AI integration.

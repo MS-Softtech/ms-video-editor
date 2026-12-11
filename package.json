@@ -11,7 +11,8 @@
     "test:transitions": "node tests/transition-browser.mjs",
     "test:worker": "node tests/worker-smoke.mjs",
     "test:editor": "node tests/editor-browser.mjs",
-    "test:creative": "node tests/creative-browser.mjs"
+    "test:creative": "node tests/creative-browser.mjs",
+    "test:premium": "node tests/premium-browser.mjs"
   },
   "dependencies": {
     "react": "19.3.1",
