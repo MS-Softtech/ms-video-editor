@@ -126,5 +126,21 @@ try{
  await page.getByRole('button',{name:'Play preview',exact:true}).click();await page.getByRole('button',{name:'Pause preview',exact:true}).click();
  await page.getByRole('button',{name:'Create project from JSON',exact:true}).click();await page.locator('.pro-editor').waitFor();
  await page.getByRole('button',{name:'Attach media now',exact:true}).click();await page.locator('.json-slot').first().waitFor();assert.match(await page.locator('.json-slot').first().innerText(),/Your product photo/);
+ await page.locator('.editor-bar').getByRole('button',{name:'Projects',exact:true}).click();
+ assert.equal(await page.locator('.nav').getByRole('button',{name:'AI Studio',exact:true}).count(),0);
+ // UI integration with a mocked model; the real API adapters and flag are tested in PHP.
+ await page.route('**/api/session',async route=>{const response=await route.fetch();await route.fulfill({response,json:{...await response.json(),aiEnabled:true,aiProvider:'gemini',aiModel:'mock-model'}});});
+ let aiCalls=0;
+ await page.route('**/api/ai/generate',async route=>{const data=route.request().postDataJSON();aiCalls++;assert.equal(data.mode,'original');assert.ok(JSON.stringify(data.context).length<12000);await route.fulfill({json:{provider:'gemini',model:'mock-model',cached:false,usage:{input:100,output:50,total:150},plan:{version:1,mode:'original',name:'AI browser test',background:'#102139',layers:[{kind:'text',label:'Headline',text:'AI GENERATED HEADLINE',x:500,y:200,w:800,h:100,enter:'fade-up'},{kind:'image',label:'Product photo',x:500,y:500,w:600,h:400}]}}});});
+ await page.reload();await page.locator('.nav').getByRole('button',{name:'AI Studio',exact:true}).click();
+ await page.getByRole('button',{name:/Original design/}).click();
+ await page.getByRole('textbox',{name:'AI design prompt',exact:true}).fill('Create a software advert with a product photo');
+ await page.getByRole('button',{name:'Generate design',exact:true}).click();
+ await page.locator('.ai-canvas canvas').waitFor();assert.equal(aiCalls,1);
+ await page.getByRole('button',{name:'Play preview',exact:true}).click();await page.getByRole('button',{name:'Pause preview',exact:true}).click();
+ await page.getByRole('button',{name:'Create project & open editor',exact:true}).click();await page.locator('.pro-editor').waitFor();
+ const aiProject=await page.evaluate(async()=>{const all=await(await fetch('/api/projects',{headers:{Accept:'application/json'}})).json();const p=all.find(x=>x.name==='AI browser test');return(await fetch('/api/projects/'+p.id,{headers:{Accept:'application/json'}})).json();});
+ assert.ok(aiProject.composition.tracks.flatMap(t=>t.clips).some(x=>x.text==='AI GENERATED HEADLINE'));
+ assert.ok(aiProject.composition.tracks.flatMap(t=>t.clips).some(x=>x.assetSlot));
  assert.deepEqual(errors,[]);console.log('Editor workflow passed: sign-in, project, text, canvas drag, trim, save, zoom.');
 }finally{await browser.close();}

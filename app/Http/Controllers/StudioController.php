@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\{Auth,Storage};
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 class StudioController {
- public function session(Request $r){return ['user'=>$r->user(),'csrf'=>csrf_token(),'renderMode'=>config('studio.render_mode','server')];}
+ public function session(Request $r){return ['user'=>$r->user(),'csrf'=>csrf_token(),'renderMode'=>config('studio.render_mode','server'),'aiEnabled'=>config('ai_studio.enabled',false),'aiProvider'=>config('ai_studio.enabled')?config('ai_studio.provider'):null,'aiModel'=>config('ai_studio.enabled')?config('ai_studio.model'):null];}
  public function register(Request $r){$d=$r->validate(['name'=>'required|string|max:100','email'=>'required|email|max:255|unique:users','password'=>'required|string|min:12|max:128']);$u=User::create($d);Auth::login($u);$r->session()->regenerate();return $this->session($r);}
  public function login(Request $r){$d=$r->validate(['email'=>'required|email','password'=>'required|string|max:128']);if(!Auth::attempt($d))throw ValidationException::withMessages(['email'=>'Invalid credentials.']);$r->session()->regenerate();return $this->session($r);}
  public function logout(Request $r){Auth::logout();$r->session()->invalidate();$r->session()->regenerateToken();return $this->session($r);}
