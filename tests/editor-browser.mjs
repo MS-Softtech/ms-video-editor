@@ -68,9 +68,21 @@ try{
  assert.match(await page.locator('.catalog-summary').innerText(),/4 templates/);
  await page.getByLabel('IT visual style',{exact:true}).selectOption('glass');
  assert.equal(await page.locator('.creative-template-card').count(),1);
+ await page.getByLabel('Format',{exact:true}).selectOption('linkedin');
  await page.getByRole('button',{name:'Use template',exact:true}).click();
  await page.locator('.pro-editor').waitFor();
  const itProject=await page.evaluate(async()=>{const all=await (await fetch('/api/projects',{headers:{Accept:'application/json'}})).json();const p=all.find(x=>x.name.startsWith('Cybersecurity / Lead Generation'));return (await fetch('/api/projects/'+p.id,{headers:{Accept:'application/json'}})).json();});
  assert.ok(itProject.composition.tracks.flatMap(t=>t.clips).some(x=>x.style.artwork==='it-security'));
+ assert.equal(itProject.composition.canvas.width,1200);assert.equal(itProject.composition.canvas.height,628);
+ await page.getByRole('button',{name:'Resize / Project',exact:true}).click();
+ await page.locator('.inspector').getByLabel('Canvas size',{exact:true}).selectOption('custom');
+ await page.locator('.inspector .custom-size').getByLabel('Width',{exact:true}).fill('1000');
+ await page.locator('.inspector .custom-size').getByLabel('Height',{exact:true}).fill('1000');
+ await page.getByRole('button',{name:'Apply size',exact:true}).click();
+ await page.getByRole('button',{name:'Resize this project',exact:true}).click();
+ assert.match(await page.locator('.stage-header').innerText(),/1000 × 1000/);
+ await page.locator('.tools').getByRole('button',{name:'Shapes',exact:true}).click();
+ await page.getByRole('button',{name:'Star',exact:true}).click();
+ await page.getByRole('button',{name:'Align left',exact:true}).click();
  assert.deepEqual(errors,[]);console.log('Editor workflow passed: sign-in, project, text, canvas drag, trim, save, zoom.');
 }finally{await browser.close();}

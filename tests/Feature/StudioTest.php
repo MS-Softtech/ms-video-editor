@@ -44,4 +44,9 @@ class StudioTest extends TestCase {
   $c=$this->composition();$clip=['id'=>(string)Str::uuid(),'type'=>'audio','assetId'=>$audio['id'],'startFrame'=>0,'durationFrames'=>31,'sourceStartFrame'=>0,'transform'=>['x'=>1,'y'=>1,'width'=>1,'height'=>1,'opacity'=>1,'rotation'=>0]];$c['tracks']=[['id'=>(string)Str::uuid(),'kind'=>'audio','clips'=>[$clip]]];
   $this->postJson('/api/projects',['name'=>'Out of range','composition'=>$c])->assertUnprocessable();$c['tracks'][0]['clips'][0]['durationFrames']=30;$this->postJson('/api/projects',['name'=>'Valid source range','composition'=>$c])->assertSuccessful();
  }
+ public function test_custom_canvas_dimensions():void {
+  $this->actingAs($this->user('canvas@example.test'));$c=$this->composition();
+  foreach([[1000,1000],[1920,640],[2560,1440],[320,480]] as [$w,$h]){$c['canvas']['width']=$w;$c['canvas']['height']=$h;$this->postJson('/api/projects',['name'=>'Custom','composition'=>$c])->assertSuccessful();}
+  foreach([[321,480],[2560,2560],[100,480],[3000,720]] as [$w,$h]){$c['canvas']['width']=$w;$c['canvas']['height']=$h;$this->postJson('/api/projects',['name'=>'Invalid','composition'=>$c])->assertUnprocessable();}
+ }
 }

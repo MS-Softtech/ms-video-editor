@@ -1,3 +1,4 @@
+import {resolveSize,nearestRatio,resizeComposition} from './design-tools.mjs';
 import {itTemplates,buildITComposition,IT_SERVICES,IT_OBJECTIVES,IT_STYLES} from './it-catalog.mjs';
 export {itTemplates,IT_SERVICES,IT_OBJECTIVES,IT_STYLES};
 import {sectorTemplates,buildSectorComposition,SECTORS,VISUAL_STYLES} from './sector-catalog.mjs';
@@ -17,9 +18,10 @@ const uid=()=>crypto.randomUUID();
 export const transform=(x,y,width,height)=>({x,y,width,height,anchorX:.5,anchorY:.5,scaleX:1,scaleY:1,rotation:0,opacity:1});
 export function makeClip(type,w,h,duration,extra={}){return {id:uid(),type,name:type[0].toUpperCase()+type.slice(1),startFrame:0,durationFrames:duration,transform:transform(w/2,h/2,w*.75,h*.3),style:{fill:'#ffffff',fontSize:Math.round(w*.065),align:'center',fit:'contain'},keyframes:[],motions:[],effects:[],...(type==='text'?{text:'Your headline'}:{}),...extra};}
 export function track(clip){return {id:uid(),kind:clip.type==='audio'?'audio':'visual',name:clip.name,hidden:false,muted:false,locked:false,clips:[clip]};}
-export function createComposition(ratio='9:16',seconds=10,templateId=null){const [w,h]=ratios[ratio]||ratios['9:16'];const durationFrames=Math.round(seconds*FPS);const tpl=templateById.get(templateId);const c={schemaVersion:1,engineVersion:'1.0.0',fps:FPS,durationFrames,seed:42,canvas:{width:w,height:h,background:tpl?.bg||'#101218'},tracks:[],transitions:[],masterAudio:{gainDb:0,muted:false}};if(!tpl)return c;if(tpl.it)return buildITComposition(c,tpl,{makeClip,track,transform,atmosphereClip});if(tpl.sector)return buildSectorComposition(c,tpl,{makeClip,track,transform,atmosphereClip});if(tpl.premium)return premiumComposition(c,tpl);if(tpl.kind==='motionpack')return motionPackComposition(c,tpl);if(tpl.kind==='background'){c.tracks.push(track(atmosphereClip(c,tpl.atmosphere,0,c.durationFrames)));return c;}return creativeComposition(c,tpl);}
+function baseComposition(ratio='9:16',seconds=10,templateId=null){const [w,h]=ratios[ratio]||ratios['9:16'];const durationFrames=Math.round(seconds*FPS);const tpl=templateById.get(templateId);const c={schemaVersion:1,engineVersion:'1.0.0',fps:FPS,durationFrames,seed:42,canvas:{width:w,height:h,background:tpl?.bg||'#101218'},tracks:[],transitions:[],masterAudio:{gainDb:0,muted:false}};if(!tpl)return c;if(tpl.it)return buildITComposition(c,tpl,{makeClip,track,transform,atmosphereClip});if(tpl.sector)return buildSectorComposition(c,tpl,{makeClip,track,transform,atmosphereClip});if(tpl.premium)return premiumComposition(c,tpl);if(tpl.kind==='motionpack')return motionPackComposition(c,tpl);if(tpl.kind==='background'){c.tracks.push(track(atmosphereClip(c,tpl.atmosphere,0,c.durationFrames)));return c;}return creativeComposition(c,tpl);}
 
 
+export function createComposition(ratio='9:16',seconds=10,templateId=null){const size=resolveSize(ratio);const base=ratios[ratio]?ratio:nearestRatio(size,ratios);const c=baseComposition(base,seconds,templateId);return c.canvas.width===size.width&&c.canvas.height===size.height?c:resizeComposition(c,size,'fit');}
 function creativeComposition(c,tpl){
  const {width:w,height:h}=c.canvas,d=c.durationFrames,add=(type,props)=>{const x=makeClip(type,w,h,d,props);c.tracks.push(track(x));return x;};
  const motion=(id,phase=motionPhase(id))=>({presetId:'text.'+id+'@1',phase,durationFrames:Math.min(24,d)});

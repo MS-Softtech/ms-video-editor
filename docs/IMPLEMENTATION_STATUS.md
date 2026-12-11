@@ -1,3 +1,16 @@
+# Responsive design sizes and Canva-inspired editing tools
+
+This update is based on remote main commit 5ca7ae507d8b6efdd72e288dff41a6ef0a62e969, whose workflow 48769054786 passed. The owner reported internal changes not present on remote main; this work is published on a separate feature branch to avoid overriding that work.
+
+- All 4,511 template IDs are retained and accept 18 common canvas sizes or custom even pixel dimensions from 320 to 2560 per axis, capped at 4,194,304 total pixels. The original four formats keep their existing native layouts; other formats adapt the nearest native layout with proportional fitting and full-bleed background layers. This is deterministic resizing, not AI layout generation or independent art direction for every size.
+- New-project and template gallery size pickers; existing-project resizing with fit or reflow mode, preserved IDs, clip times, transitions, media aspect ratios and scaled transform keyframes. Reflow adjusts centers proportionally; it does not solve collisions or guarantee all text fits. Review the result and undo if necessary.
+- Searchable 14-item Elements/Shapes library, six visual-bound alignment commands (including rotated layers), front/back track order, all using the existing undo/save pipeline. Elements render in Canvas and video exports; no external assets.
+- Synchronized PHP/Node render dimension validation. H.264 remains 30 fps with even dimensions. No new DB migration or AI integration. QHD is bounded by pixel budget, not unrestricted 4K.
+- Reference: Canva's public resize and alignment help pages: https://www.canva.com/help/resize/ and https://www.canva.com/help/layer-group-align/. Original implementation only; no Canva assets or proprietary code copied.
+- Pre-commit manifest harness validated 9,742 compositions (all 4,511 at two additional sizes and 40 representative templates at each of 18 presets). New Node, PHP, browser and actual worker/FFprobe tests are included; full CI has not yet been verified. Real-device review and visual review of extreme aspect ratios remain required.
+
+---
+
 # IT & Software advertising collection
 
 Added 288 original, editable IT-service advertisement compositions (144 Campaigns and 144 Multi-image; 24 per service) to the existing 4,223 entries, for 4,511 overall. The collection is separate from the original consumer-technology sector and can be found in Templates → IT & Software. Twelve service lines × three objectives × four visual styles × two formats.
