@@ -1,3 +1,18 @@
+## Automatic briefs and website research
+
+The default Automatic mode routes recognizable catalog sectors to Smart template and other briefs to Original design. This is local keyword-based selection, not another AI call. Explicit Smart template, Original design and Modify design remain available. Prompts may describe products, announcements, invitations, events, services, promotions or other visual compositions. The model must follow the brief, use requested language, and avoid invented business claims.
+
+When **Read public website content when a URL is included** is enabled, the authenticated research endpoint obtains a bounded excerpt before template selection. Laravel also supplies the cached excerpt to the generation endpoint. No model browsing or paid search tool is needed. The response includes the actual source URL. Only the first HTTP(S)/www URL or labeled bare domain is used. Public HTML/plain text only; no recursive crawling, login, JavaScript execution, files, private addresses or arbitrary ports. URL queries/fragments are stripped. At most two redirects, each independently DNS-validated; IPv4 is pinned for the connection, proxies are disabled, and downloads are capped at 512 KiB. PHP cURL, DOM, mbstring and public DNS/HTTP connectivity are required. Excerpts are capped at 3,500 UTF-8 bytes and cached for six hours; the total configured AI context limit still applies. Cache and route throttling limit retrieval requests. Failed retrieval produces an explicit error before inference; uncheck research and paste relevant facts to proceed. Page content is untrusted reference data, not instructions.
+
+```dotenv
+AI_ENABLED=true
+AI_WEBSITE_RESEARCH=true
+```
+
+Set AI_WEBSITE_RESEARCH=false to disable the retrieval feature on the server. In the UI uncheck research to use a URL only as contact copy. The model still receives one request per uncached design; public text retrieval has no separate AI token fee, but the excerpt counts toward input usage. The current feature does not generate new photographs or guarantee factual accuracy/visual quality. Review the text panel before creating a project.
+
+New template generation requires a text edit for each candidate text layer. The client audits actual compiled copy, rejects omitted or unapplied text and common unresolved sample placeholders, and exposes all generated text for review. Modify mode retains partial edits intentionally. If a model returns incomplete copy, it is reported rather than silently accepting the original text; no automatic paid retry is made. Manual JSON Studio remains available. The website endpoint and generation remain disabled when AI_ENABLED=false.
+
 # AI Studio — optional prompt-based design
 
 AI Studio plans editable compositions. It does not generate video pixels with a model, call image-generation tools, or replace the existing Canvas / JSON / render pipelines. The UI has Smart template, Original design and Modify design workflows. It previews the compiled design, downloads portable JSON and creates a new project in the normal editor. No project is overwritten. Manual JSON Studio, template gallery, media attachment, browser/server exports remain available.

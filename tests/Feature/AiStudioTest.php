@@ -48,4 +48,12 @@ class AiStudioTest extends TestCase {
   $this->login();$this->configure('openai');Http::fake(['*'=>Http::response(['error'=>'secret upstream message'],429)]);
   $r=$this->postJson('/api/ai/generate',$this->payload())->assertStatus(429);$this->assertStringNotContainsString('secret upstream message',$r->getContent());Http::assertSentCount(1);
  }
+ public function test_template_copy_must_cover_all_text_layers():void{
+  $this->login();$this->configure('gemini');
+  $p=['version'=>1,'mode'=>'template','name'=>'Incomplete','templateId'=>'example-template','edits'=>[['ref'=>'1.1','text'=>'Brand']]];
+  Http::fake(['*'=>Http::response(['candidates'=>[['content'=>['parts'=>[['text'=>json_encode($p)]]]]]],200)]);
+  $d=$this->payload();$d['mode']='template';$d['context']['candidates']=[['id'=>'example-template','layers'=>[['ref'=>'1.1','type'=>'text'],['ref'=>'2.1','type'=>'text']]]];
+  $this->postJson('/api/ai/generate',$d)->assertUnprocessable()->assertJsonPath('message','AI returned incomplete text for layers 2.1. Try again or choose Original design.');
+  Http::assertSentCount(1);
+ }
 }

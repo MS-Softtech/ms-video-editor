@@ -20,14 +20,24 @@ const round=x=>Math.round(x*1000)/1000;
 export const designVocabulary=()=>({enter:motionIds('enter'),loop:motionIds('emphasis'),exit:motionIds('exit'),textDesign:designIds,effect:EFFECTS,shape:shapes,surface:SURFACE_STYLES,artwork:ARTWORKS,backdrop:BACKDROPS,atmosphere:BACKGROUND_EFFECTS});
 function tokens(s){return String(s).toLowerCase().replace(/glassmorphism/g,'glass').replace(/neumorphism/g,'neu').replace(/software development/g,'software').replace(/multi[\s-]*image/g,'multi').match(/[a-z0-9]+/g)||[];}
 const synonyms={software:['technology','it','code','custom'],website:['web'],application:['mobile','software'],apps:['mobile'],security:['cybersecurity'],restaurant:['food','dish'],realty:['property'],house:['property'],luxury:['perfume','jewelry'],reels:['campaign'],consultation:['lead'],leads:['lead'],business:['enterprise','software']};
-export function shortlistTemplates(prompt,size,seconds){
+function rankTemplates(prompt){
  const query=new Set(tokens(prompt).filter(t=>t.length>1));for(const t of [...query])for(const alias of synonyms[t]||[])query.add(alias);
  const ranked=templates.map((t,i)=>{const ids=tokens(t.id),meta=tokens([t.title,t.tag,t.head,t.sub,t.sector,t.styleId,t.serviceId,t.objectiveId,t.kind].join(' '));let score=0;for(const word of query){if(ids.includes(word))score+=4;if(meta.includes(word))score+=2;}if(t.it&&([...query].some(w=>['software','it','cloud','web','cybersecurity','devops','data','mobile'].includes(w))))score+=5;if(t.format==='multi'&&query.has('multi'))score+=5;if(t.styleId==='glass'&&query.has('glass'))score+=6;return {t,score,i};}).sort((a,b)=>b.score-a.score||a.i-b.i);
+ return ranked;
+}
+export function chooseDesignMode(brief){
+ const generic=new Set(['technology','business','company','brand','service','services','design','creative','advertisement','ad','video','premium','modern','professional','glass','neu','neon','blue','gold','white','black','green','red','campaign','multi','image','text','logo','website','contact','product','create','make','new','launch','offer','social','media','marketing','digital','solutions','solution','for','with','and','the','www','com','https','http','your','our','from','this','about','style','animation','animated','layout','original','in','of','to']);
+ const terms=new Set(tokens(brief).filter(t=>t.length>2&&!generic.has(t)));for(const t of [...terms])for(const alias of synonyms[t]||[])terms.add(alias);
+ const relevant=templates.some(t=>tokens([t.tag,t.sector,t.serviceId].join(' ')).some(word=>word.length>2&&!generic.has(word)&&terms.has(word)));
+ return relevant?'template':'original';
+}
+export function shortlistTemplates(prompt,size,seconds){
+ const ranked=rankTemplates(prompt);
  const chosen=[],used=new Set();for(const {t} of ranked){const group=[t.sector||t.tag,t.serviceId||'',t.conceptId||t.objectiveId||t.id,t.format||''].join('|');if(used.has(group))continue;used.add(group);chosen.push(t);if(chosen.length===2)break;}
  return chosen.map(t=>({id:t.id,title:t.title.slice(0,100),layers:describeLayers(createComposition(size,seconds,t.id)).slice(0,18)}));
 }
 export function describeLayers(c){
- const out=[];for(const [ti,t] of c.tracks.entries())for(const [ci,x] of t.clips.entries()){if(t.locked||t.hidden||x.type==='audio')continue;out.push({ref:(ti+1)+'.'+(ci+1),type:x.type,label:String(x.name||t.name||x.type).slice(0,55),...(x.type==='text'?{text:String(x.text||'').slice(0,140)}:{}),...(x.style?.shape?{shape:x.style.shape}:{}),...(x.style?.surface?{surface:x.style.surface}:{}),...(x.style?.atmosphere?{atmosphere:x.style.atmosphere}:{})});}return out.slice(0,24);
+ const out=[];for(const [ti,t] of c.tracks.entries())for(const [ci,x] of t.clips.entries()){if(t.locked||t.hidden||x.type==='audio')continue;out.push({ref:(ti+1)+'.'+(ci+1),type:x.type,label:String(x.name||t.name||x.type).slice(0,55),...(x.type==='text'?{text:String(x.text||'').slice(0,140)}:{}),...(x.style?.shape?{shape:x.style.shape}:{}),...(x.style?.surface?{surface:x.style.surface}:{}),...(x.style?.atmosphere?{atmosphere:x.style.atmosphere}:{})});}return [...out.filter(x=>x.type==='text'),...out.filter(x=>x.type!=='text')].slice(0,24);
 }
 const editVocabulary=()=>{const {artwork,backdrop,shape,...v}=designVocabulary();return v;};
 export function designContext(prompt,mode,size,seconds,base){resolveSize(size);num(seconds,1,60,'Duration');const vocabulary=mode==='original'?designVocabulary():editVocabulary();return mode==='template'?{vocabulary,candidates:shortlistTemplates(prompt,size,seconds)}:mode==='modify'?{vocabulary,layers:describeLayers(base.composition)}:{vocabulary};}
@@ -122,4 +132,18 @@ export function compileDesignPlan(plan,{mode,size,seconds,context,base}){
  else if(mode==='modify'){keys(plan,['version','mode','name','edits']);if(!base?.composition)fail('Select a project first');c=structuredClone(base.composition);edits(c,plan,new Set(context.layers.map(x=>x.ref)));}
  else fail('Unknown generation mode');
  return importProjectJSON(JSON.stringify(projectJSON(name,c,{portable:false})),{portable:false});
+}
+
+// Check the actual compiled text, not just presence of an edits array. Partial edits
+// remain supported by the existing compiler for revision mode and direct callers.
+export function auditGeneratedCopy(compiled,plan,context,prompt=''){
+ if(plan.mode==='modify')return [];
+ const issues=[],textLayers=compiled.composition.tracks.flatMap((t,ti)=>t.hidden?[]:t.clips.flatMap((x,ci)=>x.type==='text'?[{ref:(ti+1)+'.'+(ci+1),label:x.name||'Text layer',text:x.text||''}]:[]));
+ const edits=new Map((plan.edits||[]).filter(e=>e&&typeof e.ref==='string'&&typeof e.text==='string').map(e=>[e.ref,e.text]));
+ for(const x of textLayers){
+  if(plan.mode==='template'&&(!edits.has(x.ref)||edits.get(x.ref)!==x.text)){issues.push(x.label+' ('+x.ref+'): missing or unapplied copy');continue;}
+  const value=x.text.trim(),placeholder=/\b(?:your (?:company(?: name)?|brand(?: name)?|website|logo|phone(?: number)?|email(?: address)?|headline|text|slogan|tagline|business name|product name)|company name here|insert (?:text|name) here|lorem ipsum|example\.com)\b/i.test(value);
+  if(!value||(placeholder&&!prompt.toLowerCase().includes(value.toLowerCase())))issues.push(x.label+' ('+x.ref+'): empty or sample text');
+ }
+ return issues;
 }

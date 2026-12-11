@@ -1,3 +1,9 @@
+# General-purpose AI briefs and public website references
+
+Preserves owner commit 8cde987 (previous CI passed). Added default automatic template/original routing, bounded cached website retrieval with public-only DNS/IP pinning and explicit failure reporting, source-informed template selection, mandatory generated-copy coverage, placeholder detection and a text review panel. One AI call per uncached generation; no paid search, no new dependencies or migrations. Eight representative briefs were checked using the JavaScript compiler harness; complete copy audits passed and omitted edits were detected. New mocked PHP/browser tests are included. Live website retrieval, provider inference and full release CI require verification. See AI_STUDIO.md for supported source limitations.
+
+---
+
 # Optional AI Studio
 
 Added configurable AI prompt planning (Gemini, Anthropic, OpenAI-compatible cloud and local adapters including DeepSeek and llama.cpp/Ollama), default-off feature flag, compact retrieval and plan compilation, original/template/modify modes, preview, portable JSON download, database quotas and exact-repeat caching. Existing editor and rendering modes are unchanged. New quota-table migration required. Pre-commit JS manifest harness validated 60 original layouts plus template selection and revision. Automated mocked provider and browser tests included; new full CI and live inference need verification. See [AI Studio deployment guide](AI_STUDIO.md).

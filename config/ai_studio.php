@@ -1,6 +1,7 @@
 <?php
 return [
  'enabled'=>(bool)env('AI_ENABLED',false),
+ 'website_enabled'=>(bool)env('AI_WEBSITE_RESEARCH',true),
  'provider'=>strtolower((string)env('AI_PROVIDER','gemini')),
  'model'=>(string)env('AI_MODEL','gemini-3.5-flash-lite'),
  'api_key'=>(string)env('AI_API_KEY',''),
