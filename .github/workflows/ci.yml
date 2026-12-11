@@ -32,6 +32,11 @@ jobs:
       - run: npm run test:premium
       - run: npm run test:motion-pack
       - run: npm run test:sector
+      - run: npm run test:it
+      - uses: actions/upload-artifact@v4
+        with:
+          name: it-advertisement-previews
+          path: test-artifacts/it-library/
       - uses: actions/upload-artifact@v4
         with:
           name: sector-template-previews

@@ -40,7 +40,7 @@ class StudioController {
   'tracks.*.clips.*.style.intensity'=>'sometimes|numeric|between:0,1','tracks.*.clips.*.style.speed'=>'sometimes|numeric|between:0.1,3',
   'tracks.*.clips.*.motions.*.params'=>'sometimes|array','tracks.*.clips.*.motions.*.params.distance'=>'sometimes|numeric|between:0,4000',
 
-  'tracks.*.clips.*.style.artwork'=>'sometimes|in:perfume,phone,dish,bag,house,skincare,jewelry,shoe,landscape,gift,coffee,headphones,ticket,rings,car,book,burger',
+  'tracks.*.clips.*.style.artwork'=>'sometimes|in:perfume,phone,dish,bag,house,skincare,jewelry,shoe,landscape,gift,coffee,headphones,ticket,rings,car,book,burger,it-code,it-web,it-mobile,it-cloud,it-security,it-data,it-devops,it-enterprise,it-support,it-test,it-network,it-design',
   'tracks.*.clips.*.style.backdrop'=>'sometimes|in:studio,architectural,editorial,horizon,kinetic,paper',
 
   'tracks.*.clips.*.style.includeAudio'=>'sometimes|boolean','tracks.*.gainDb'=>'sometimes|numeric|between:-60,12','tracks.*.muted'=>'sometimes|boolean','tracks.*.hidden'=>'sometimes|boolean','tracks.*.clips.*.style.gainDb'=>'sometimes|numeric|between:-60,12',

@@ -1,3 +1,17 @@
+# IT & Software advertising collection
+
+Added 288 original, editable IT-service advertisement compositions (144 Campaigns and 144 Multi-image; 24 per service) to the existing 4,223 entries, for 4,511 overall. The collection is separate from the original consumer-technology sector and can be found in Templates → IT & Software. Twelve service lines × three objectives × four visual styles × two formats.
+
+Reference research: public web image and B2B ad examples from Reliable Software (digital transformation), SentinelOne (cloud security), Net Trix Solutions (managed IT), Contus Tech (digital enterprise services), and Gripped's B2B examples (https://gripped.io/b2b-ad-examples/). Design principles used: a clear business problem, concise benefit, service illustration, restrained hierarchy and one action. No third-party logos, advertising images, testimonials, screenshots or stock photos were copied. Built-in original Canvas artwork covers code, web, mobile, cloud, shield, analytics, CI/CD, enterprise dashboards, helpdesk, testing, integration networks and product design. Artwork is illustrative and replaceable; UI panels do not represent real customer data.
+
+- Service filters: custom software, web, mobile, cloud, cybersecurity, data, DevOps, ERP/CRM, managed IT, QA, transformation, UI/UX.
+- Brand awareness, service showcase, lead generation; glass dashboard, clean enterprise, cyber signal, soft UI studio. Editable company name, capabilities, CTA and website/contact placeholder. No invented guarantees, statistics or customer logos. Customize claims before publishing.
+- Campaign sequences contain two replaceable visuals with true clip transitions; multi-image layouts contain three independent staggered visuals or sequential clips. Headlines, surfaces, atmosphere and call-to-action remain editable and use the shared preview/export engine.
+- Pre-commit JS checks: 288 distinct normalized manifests, 4,608 successful composition/geometry validations across four ratios and durations 1/5/10/60 seconds, all 12 IT artwork types, maximum 15 tracks. Added Node tests and 48 representative Chromium cover tests/contact sheet and an IT gallery-to-project test. Previous workflow 48766423451 passed; new full CI and visual review pending.
+- These are parameterized compositions with original illustrations, not 288 individually handcrafted advertisements. Ad reach/conversion is not guaranteed, and publishing/advertising platform integration is not included. No AI or new database migration.
+
+---
+
 # Sector creative library
 
 The library now contains 4,080 new sector-specific editable composition recipes, plus the previous 143 entries (4,223 total). Each of 17 selected sectors has 120 Campaigns and 120 Multi-image designs (12 advertising concepts × 10 visual treatments in each format). These are deterministic, parameterized designs rather than 4,080 separately hand-art-directed advertisements; the recipes are not merely renamed copies. All 4,080 normalized composition manifests differ even after random IDs and layer names are excluded.

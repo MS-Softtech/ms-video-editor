@@ -58,5 +58,19 @@ try{
  const sectorProject=await page.evaluate(async()=>{const all=await (await fetch('/api/projects',{headers:{Accept:'application/json'}})).json();const p=all.find(x=>x.name.startsWith('Technology /'));return (await fetch('/api/projects/'+p.id,{headers:{Accept:'application/json'}})).json();});
  assert.ok(sectorProject.composition.tracks.flatMap(t=>t.clips).some(x=>x.style.surface==='glass'));
  assert.ok(sectorProject.composition.tracks.flatMap(t=>t.clips).filter(x=>x.style.shape==='artwork').length>=3);
+ await page.locator('.editor-bar').getByRole('button',{name:'Projects',exact:true}).click();
+ await page.getByRole('button',{name:'Templates',exact:true}).click();
+ await page.getByRole('button',{name:'IT & Software',exact:true}).click();
+ assert.match(await page.locator('.catalog-summary').innerText(),/288 templates/);
+ await page.getByLabel('IT service',{exact:true}).selectOption('security');
+ await page.getByLabel('Campaign objective',{exact:true}).selectOption('lead');
+ await page.getByLabel('IT layout',{exact:true}).selectOption('multi');
+ assert.match(await page.locator('.catalog-summary').innerText(),/4 templates/);
+ await page.getByLabel('IT visual style',{exact:true}).selectOption('glass');
+ assert.equal(await page.locator('.creative-template-card').count(),1);
+ await page.getByRole('button',{name:'Use template',exact:true}).click();
+ await page.locator('.pro-editor').waitFor();
+ const itProject=await page.evaluate(async()=>{const all=await (await fetch('/api/projects',{headers:{Accept:'application/json'}})).json();const p=all.find(x=>x.name.startsWith('Cybersecurity / Lead Generation'));return (await fetch('/api/projects/'+p.id,{headers:{Accept:'application/json'}})).json();});
+ assert.ok(itProject.composition.tracks.flatMap(t=>t.clips).some(x=>x.style.artwork==='it-security'));
  assert.deepEqual(errors,[]);console.log('Editor workflow passed: sign-in, project, text, canvas drag, trim, save, zoom.');
 }finally{await browser.close();}
