@@ -1,3 +1,16 @@
+# Sector creative library
+
+The library now contains 4,080 new sector-specific editable composition recipes, plus the previous 143 entries (4,223 total). Each of 17 selected sectors has 120 Campaigns and 120 Multi-image designs (12 advertising concepts × 10 visual treatments in each format). These are deterministic, parameterized designs rather than 4,080 separately hand-art-directed advertisements; the recipes are not merely renamed copies. All 4,080 normalized composition manifests differ even after random IDs and layer names are excluded.
+
+- Sector briefs: Luxury & Perfume, Technology, Restaurants & Food, Coffee & Café, Fashion & Apparel, Real Estate, Beauty & Skincare, Jewellery & Accessories, Fitness & Sports, Travel & Tourism, Retail & E-commerce, Events & Entertainment, Wedding & Celebrations, Automotive, Education & Learning, Audio & Electronics, Seasonal & Gifting.
+- Treatments: glassmorphism (rounded translucent surface with axis-aligned backdrop sampling/blur), neumorphism light and dark (paired shadow/highlight relief), editorial, brutalism, cinematic, neon, metallic, minimal and aurora. Rotated glass panels use translucent tint without sampled blur. Surfaces are rendered by the shared Canvas engine, not only gallery CSS.
+- Concept/layout/timing: hero, launch, lookbook, showcase, collection, feature, spotlight, offer, brand story, trio, detail and finale. Two replaceable product scenes in Campaigns, three or four in Multi-image; real overlaps, independent layers, sector-specific copy, animated headline and CTA, atmosphere layers. Across the library all 52 motion presets, 20 transitions, 10 cinematic effects, 24 text designs and 10 animated backgrounds are used. No single template attempts to apply all effects simultaneously.
+- Searchable industry and style filters, 12-card pagination, play/preview controls, four ratios and duration selection. Legacy campaigns and samples are still accessible with All industries or the All tab. No schema migration or existing project rewrite.
+- Original vector product illustrations are placeholders that creators replace with their own media. No external photography, AI, music licensing or photorealistic 3D assets added. Commercial visual quality needs subjective review. Existing linked-clip replacement constraints still apply.
+- Pre-commit JavaScript manifest execution checked all 4,080 new recipes at 9:16/10 seconds, verified unique normalized compositions and no out-of-bounds base geometry, and validated 3,840 additional combinations across four ratios and four durations for the luxury sector. The test harness used synthetic IDs and a JSON clone fallback, not the full installed application. Added Node tests, Chromium representative cover/contact-sheet checks and a browser gallery-to-project workflow. Prior motion-pack CI 48763580087 completed successfully; this release's full CI and mobile-device testing need independent confirmation.
+
+---
+
 # Motion pack and animated background update
 
 - 52 motion presets (12 additional directional and dynamic presets); full-frame travel is supported, with direction, distance and duration controls. Existing motion IDs remain valid.

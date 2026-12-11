@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node --test tests/engine.test.mjs tests/editor-tools.test.mjs",
+    "test": "node --test tests/engine.test.mjs tests/editor-tools.test.mjs tests/sector-catalog.test.mjs",
     "install:browser": "playwright install chromium",
     "test:render": "node tests/render-smoke.mjs",
     "test:transitions": "node tests/transition-browser.mjs",
@@ -13,7 +13,8 @@
     "test:editor": "node tests/editor-browser.mjs",
     "test:creative": "node tests/creative-browser.mjs",
     "test:premium": "node tests/premium-browser.mjs",
-    "test:motion-pack": "node tests/motion-pack-browser.mjs"
+    "test:motion-pack": "node tests/motion-pack-browser.mjs",
+    "test:sector": "node tests/sector-browser.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

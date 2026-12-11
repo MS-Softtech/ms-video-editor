@@ -40,5 +40,23 @@ try{
  await page.setViewportSize({width:390,height:844});await page.locator('.preset-grid').waitFor();
  const layout=await page.evaluate(()=>({stage:document.querySelector('.stage').getBoundingClientRect().top,timeline:document.querySelector('.visual-timeline').getBoundingClientRect().top,library:document.querySelector('.library').getBoundingClientRect().top}));
  assert.ok(layout.stage<layout.timeline&&layout.timeline<layout.library,'mobile preview and timeline above tools');
+ await page.setViewportSize({width:1440,height:900});
+ await page.locator('.editor-bar').getByRole('button',{name:'Projects',exact:true}).click();
+ await page.getByRole('button',{name:'Templates',exact:true}).click();
+ await page.locator('.sector-gallery').waitFor();
+ assert.match(await page.locator('.catalog-summary').innerText(),/120 templates/);
+ assert.equal(await page.locator('.creative-template-card').count(),12);
+ await page.getByRole('button',{name:'Next ›',exact:true}).click();
+ assert.match(await page.locator('.catalog-pagination').innerText(),/Page 2 of 10/);
+ await page.getByRole('button',{name:'Multi-image',exact:true}).click();
+ await page.getByRole('button',{name:'Technology',exact:true}).click();
+ await page.getByLabel('Visual style',{exact:true}).selectOption('glass');
+ assert.match(await page.locator('.catalog-summary').innerText(),/12 templates/);
+ assert.equal(await page.locator('.creative-template-card').count(),12);
+ await page.locator('.creative-template-card').first().getByRole('button',{name:'Use template',exact:true}).click();
+ await page.locator('.pro-editor').waitFor();
+ const sectorProject=await page.evaluate(async()=>{const all=await (await fetch('/api/projects',{headers:{Accept:'application/json'}})).json();const p=all.find(x=>x.name.startsWith('Technology /'));return (await fetch('/api/projects/'+p.id,{headers:{Accept:'application/json'}})).json();});
+ assert.ok(sectorProject.composition.tracks.flatMap(t=>t.clips).some(x=>x.style.surface==='glass'));
+ assert.ok(sectorProject.composition.tracks.flatMap(t=>t.clips).filter(x=>x.style.shape==='artwork').length>=3);
  assert.deepEqual(errors,[]);console.log('Editor workflow passed: sign-in, project, text, canvas drag, trim, save, zoom.');
 }finally{await browser.close();}
