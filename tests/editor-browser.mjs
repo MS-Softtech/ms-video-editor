@@ -30,5 +30,15 @@ try{
  const x=data.composition.tracks[0].clips[0];assert.ok(x.transform.x>data.composition.canvas.width*.55,'canvas drag persisted');assert.ok(x.durationFrames< data.composition.durationFrames*.85,'trim persisted');
  await page.getByRole('button',{name:'Zoom in',exact:true}).click();
  const widths=await page.locator('.timeline-content').evaluate(el=>({w:el.offsetWidth,p:el.parentElement.clientWidth}));assert.ok(widths.w>widths.p);
+ await page.locator('.tools').getByRole('button',{name:'Designs',exact:true}).click();
+ await page.getByRole('button',{name:'Metallic gold',exact:true}).click();
+ await page.getByRole('button',{name:'Save',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.editor-bar .status')?.textContent==='Saved');
+ const styled=await page.evaluate(async()=>{const p=await (await fetch('/api/projects',{headers:{Accept:'application/json'}})).json();return (await fetch('/api/projects/'+p[0].id,{headers:{Accept:'application/json'}})).json();});
+ assert.equal(styled.composition.tracks[0].clips[0].style.designId,'gold');
+ assert.equal(styled.composition.tracks[0].clips[0].style.gradient.length,3);
+ await page.setViewportSize({width:390,height:844});await page.locator('.preset-grid').waitFor();
+ const layout=await page.evaluate(()=>({stage:document.querySelector('.stage').getBoundingClientRect().top,timeline:document.querySelector('.visual-timeline').getBoundingClientRect().top,library:document.querySelector('.library').getBoundingClientRect().top}));
+ assert.ok(layout.stage<layout.timeline&&layout.timeline<layout.library,'mobile preview and timeline above tools');
  assert.deepEqual(errors,[]);console.log('Editor workflow passed: sign-in, project, text, canvas drag, trim, save, zoom.');
 }finally{await browser.close();}

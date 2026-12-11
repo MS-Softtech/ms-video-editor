@@ -24,8 +24,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           npx playwright install --with-deps chromium
+      - name: PHP syntax checks
+        run: find app bootstrap config database routes tests -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: vendor/bin/phpunit
       - run: npm run test:transitions
+      - run: npm run test:creative
       - run: npm run test:worker
       - name: Browser editor workflow
         run: |

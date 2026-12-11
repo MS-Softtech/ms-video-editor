@@ -1,3 +1,18 @@
+# Creative gallery and responsive editing update — December 2026
+
+This update adds contextual creative controls to the existing studio, without any AI integration.
+
+- 24 one-click text styles (including gradients, simulated 3D extrusion, neon, metallic foil, stroke, shadow and animated spectrum). Custom gradient stops, depth, glow, color and outline remain editable.
+- 40 deterministic frame-evaluated motion presets, with entrance/loop/exit categories, duration control, animated previews and independent per-phase selection. Character reveal uses grapheme segmentation when supported; word and line reveals are distinct. These are built-in presets, not execution of arbitrary CSS or JavaScript.
+- Visual galleries for all 20 existing clip-to-clip transitions and 10 existing cinematic effects. Effects may be selected in combination (up to five); the existing engine still uses its fixed effect-processing order. Motion presets also apply to visual media, with text-only presets filtered out.
+- 111 templates: 5 original campaigns, 12 new industry campaigns, 24 text-style samples, 40 motion samples, 10 effect samples and 20 real linked-transition samples. These are editable procedural compositions, not 111 separately art-directed stock-media campaigns. Replace placeholder artwork with owned product images/video. Format/duration selectors, search, category filters, pagination and tap-to-play previews.
+- Shared Canvas renderer draws creative styles in browser and exported MP4; text 3D is simulated by layered extrusion, not a 3D scene. Thumbnails use downscaled logical compositions for resource efficiency and are illustrative previews.
+- Responsive CSS moves the stage and timeline above creative panels on phones, introduces larger touch targets and horizontally scrolling icon navigation. Real-device testing is still required.
+- Corrected the missing PHP string quote in the previous commit's controller validation. Previous workflow 48754201352 succeeded in dependency installation, JS tests and build, but failed at PHPUnit because of that parse error. Added explicit PHP lint and new unit/browser checks; latest CI status must be verified independently.
+- Known limits: transition linking still requires two visual clips and valid overlap; trimming linked clips remains restricted. Existing speed/reverse/chroma-key, full waveform/voiceover, 4K, production licensing and advanced timeline gaps remain open. No claim of full mobile or KineMaster parity.
+
+---
+
 # Modern editor increment — December 2026
 
 The original Laravel/React editor and the rendering pipeline are retained. This increment focuses on discoverable controls and direct interaction, not a pixel-for-pixel reproduction of a third-party editor.
