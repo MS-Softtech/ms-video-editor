@@ -42,7 +42,7 @@ class AccountController {
   abort_unless(config('accounts.registration_enabled'),403,'Registration is disabled.');
   abort_if($r->user(),409,'Sign out before creating another account.');
   $r->merge(['email'=>mb_strtolower(trim((string)$r->input('email','')))]);
-  $d=$r->validate(['name'=>'required|string|max:100','email'=>'required|email|max:255','password'=>'required|string|min:12|max:72']);
+  $d=$r->validate(['name'=>'required|string|max:100','email'=>'required|email|max:255','password'=>'required|string|min:7|max:72']);
   abort_if(strlen($d['password'])>72,422,'Password must be at most 72 bytes.');
   if($this->emailUser($d['email']))throw ValidationException::withMessages(['email'=>'An account already exists. Sign in instead.']);
   $previous=$r->session()->get('signup');

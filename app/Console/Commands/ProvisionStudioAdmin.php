@@ -13,7 +13,7 @@ class ProvisionStudioAdmin extends Command {
   $existing=User::whereRaw('LOWER(email) = ?',[$email])->first();
   if($existing&&!$this->confirm('Promote/reset this existing account and revoke its sessions?'))return self::FAILURE;
   $password=$this->secret('New administrator password (12–72 bytes)');
-  if(!is_string($password)||strlen($password)<12||strlen($password)>72||$password!==$this->secret('Confirm password')){$this->error('Password is invalid or confirmation did not match.');return self::FAILURE;}
+  if(!is_string($password)||strlen($password)<7||strlen($password)>72||$password!==$this->secret('Confirm password')){$this->error('Password is invalid or confirmation did not match.');return self::FAILURE;}
   DB::transaction(function()use($email,$password){
    $u=User::whereRaw('LOWER(email) = ?',[$email])->lockForUpdate()->first()??new User();
    if(!$u->exists)$u->forceFill(['name'=>mb_substr((string)$this->option('name'),0,100),'email'=>$email]);

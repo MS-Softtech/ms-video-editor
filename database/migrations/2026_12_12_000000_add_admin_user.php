@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Adds users.is_admin and creates the admin login from .env:
- *   ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD (min 12 chars)
+ *   ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD (min 7 chars)
  * If ADMIN_EMAIL / ADMIN_PASSWORD are not set, only the column is added.
  * If a user with ADMIN_EMAIL already exists it is promoted to admin and its password is left unchanged.
  */
@@ -26,8 +26,8 @@ return new class extends Migration {
         if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new RuntimeException('ADMIN_EMAIL is not a valid email address.');
         }
-        if (strlen($password) < 12) {
-            throw new RuntimeException('ADMIN_PASSWORD must be at least 12 characters.');
+        if (strlen($password) < 7) {
+            throw new RuntimeException('ADMIN_PASSWORD must be at least 7 characters.');
         }
 
         $now = now();
