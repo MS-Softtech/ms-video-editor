@@ -9,7 +9,7 @@ class AiStudioTest extends TestCase {
  use RefreshDatabase;
  private function payload():array{return ['prompt'=>'Create a software ad','mode'=>'original','size'=>'9:16','seconds'=>10,'context'=>['vocabulary'=>['enter'=>['fade-up']]]];}
  private function plan():array{return ['version'=>1,'mode'=>'original','name'=>'AI ad','layers'=>[['kind'=>'text','label'=>'Headline','text'=>'Hello','x'=>500,'y'=>200,'w'=>800,'h'=>100,'enter'=>'fade-up']]];}
- private function login():void{$this->actingAs(User::create(['name'=>'AI Tester','email'=>'ai@example.test','password'=>'test-password-123']));}
+ private function login():void{$this->actingAs(tap(User::create(['name'=>'AI Tester','email'=>'ai@example.test','password'=>'test-password-123']),fn($u)=>$u->forceFill(['feature_access'=>array_fill_keys(User::FEATURES,true)])->save()));}
  private function configure(string $provider):void{config(['ai_studio.enabled'=>true,'ai_studio.provider'=>$provider,'ai_studio.model'=>'test-model','ai_studio.api_key'=>'test-key','ai_studio.base_url'=>'','ai_studio.cache_enabled'=>false,'ai_studio.global_minute'=>12,'ai_studio.global_day'=>450,'ai_studio.user_day'=>10,'ai_studio.token_field'=>'max_tokens']);}
  public function test_disabled_api_and_session_flag():void{
   Http::fake();$this->login();config(['ai_studio.enabled'=>false]);

@@ -47,7 +47,7 @@ class AiWebsiteSourceTest extends TestCase {
   $this->assertSame(2,$s->calls);
  }
  public function test_research_and_generation_use_website_source_without_extra_model_call():void{
-  $this->actingAs(User::create(['name'=>'Source tester','email'=>'source@example.test','password'=>'test-password-123']));
+  $this->actingAs(tap(User::create(['name'=>'Source tester','email'=>'source@example.test','password'=>'test-password-123']),fn($u)=>$u->forceFill(['feature_access'=>array_fill_keys(User::FEATURES,true)])->save()));
   config(['ai_studio.enabled'=>true,'ai_studio.website_enabled'=>true,'ai_studio.provider'=>'gemini','ai_studio.model'=>'test-model','ai_studio.api_key'=>'test-key','ai_studio.base_url'=>'','ai_studio.cache_enabled'=>false]);
   $source=new class extends AiWebsiteSource {public int $calls=0;public function research(string $prompt,int $userId):?array{$this->calls++;return ['url'=>'https://example.org/','text'=>'Nova Bakery: fresh bread and custom cakes for celebrations.'];}};
   $this->app->instance(AiWebsiteSource::class,$source);
@@ -62,7 +62,7 @@ class AiWebsiteSourceTest extends TestCase {
  }
  public function test_research_is_hidden_when_ai_disabled():void{
   config(['ai_studio.enabled'=>false]);
-  $this->actingAs(User::create(['name'=>'Disabled','email'=>'disabled-source@example.test','password'=>'test-password-123']));
+  $this->actingAs(tap(User::create(['name'=>'Disabled','email'=>'disabled-source@example.test','password'=>'test-password-123']),fn($u)=>$u->forceFill(['feature_access'=>array_fill_keys(User::FEATURES,true)])->save()));
   $this->postJson('/api/ai/research',['prompt'=>'https://example.org'])->assertNotFound();
  }
 }

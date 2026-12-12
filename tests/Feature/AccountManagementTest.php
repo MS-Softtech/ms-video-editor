@@ -22,7 +22,7 @@ class AccountManagementTest extends TestCase {
   $this->assertDatabaseMissing('users',['email'=>'new@example.test']);$this->getJson('/api/projects')->assertUnauthorized();
   $this->assertCount(1,$m->sent);$code=$m->sent[0]['code'];$wrong=$code==='123456'?'654321':'123456';
   $this->postJson('/api/register/verify',['code'=>$wrong])->assertUnprocessable();
-  $this->postJson('/api/register/verify',['code'=>$code])->assertOk()->assertJsonPath('user.email','new@example.test')->assertJsonPath('user.is_active',true)->assertJsonPath('user.is_admin',false)->assertJsonPath('user.features',$this->features())->assertJsonPath('pendingEmail',null);
+  $this->postJson('/api/register/verify',['code'=>$code])->assertOk()->assertJsonPath('user.email','new@example.test')->assertJsonPath('user.is_active',true)->assertJsonPath('user.is_admin',false)->assertJsonPath('user.features',array_merge($this->features(),['ai'=>false]))->assertJsonPath('pendingEmail',null);
   $u=User::where('email','new@example.test')->firstOrFail();$this->assertNotNull($u->email_verified_at);$this->assertTrue(Hash::check('test-password-12345',$u->password));$this->getJson('/api/projects')->assertOk();
   $this->postJson('/api/register/verify',['code'=>$code])->assertStatus(409);
  }
