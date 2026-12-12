@@ -67,6 +67,7 @@ class AccountManagementTest extends TestCase {
   $this->assertSame('S256',$params['code_challenge_method']);$this->assertNotEmpty($params['code_challenge']);return $params['state'];
  }
  private function googleProfile(string $email,string $sub='google-subject',bool $verified=true):void{
+  Http::swap(new \Illuminate\Http\Client\Factory); // Http::fake stubs stack and the first match wins; start clean for each profile
   Http::fake(['https://oauth2.googleapis.com/token'=>Http::response(['access_token'=>'fake-access-token'],200),'https://openidconnect.googleapis.com/v1/userinfo'=>Http::response(['sub'=>$sub,'email'=>$email,'email_verified'=>$verified,'name'=>'Google member'],200)]);
  }
  public function test_google_signup_verified_and_returning_login():void{

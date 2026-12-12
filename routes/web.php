@@ -3,11 +3,11 @@ use App\Http\Controllers\{StudioController as Studio,AccountController as Accoun
 use App\Http\Middleware\{ActiveAccount,AccountFeature,AccountAdmin};
 use Illuminate\Support\Facades\Route;
 Route::view('/','app');
-Route::get('/auth/google',[Account::class,'googleStart'])->middleware('throttle:10,1')->block(15,15);
-Route::get('/auth/google/callback',[Account::class,'googleCallback'])->middleware('throttle:10,1')->block(30,30);
+Route::get('/auth/google',[Account::class,'googleStart'])->middleware('throttle:10,1,google-start:')->block(15,15);
+Route::get('/auth/google/callback',[Account::class,'googleCallback'])->middleware('throttle:10,1,google-callback:')->block(30,30);
 Route::prefix('api')->group(function(){
  Route::get('/session',[Studio::class,'session']);
- Route::middleware('throttle:10,1')->group(function(){
+ Route::middleware('throttle:10,1,account:')->group(function(){
   Route::post('/register',[Account::class,'register'])->block(30,30);
   Route::post('/register/verify',[Account::class,'verify'])->block(30,30);
   Route::post('/register/resend',[Account::class,'resend'])->block(30,30);
@@ -18,28 +18,28 @@ Route::prefix('api')->group(function(){
   Route::post('/logout',[Studio::class,'logout']);
   Route::middleware(AccountAdmin::class)->group(function(){
    Route::get('/admin/users',[Admin::class,'index']);
-   Route::put('/admin/users/{id}',[Admin::class,'update'])->middleware('throttle:60,1');
+   Route::put('/admin/users/{id}',[Admin::class,'update'])->middleware('throttle:60,1,admin-users:');
   });
   Route::middleware(AccountFeature::class.':ai')->group(function(){
-   Route::post('/ai/research',[AI::class,'research'])->middleware('throttle:6,1');
-   Route::post('/ai/generate',[AI::class,'generate'])->middleware('throttle:20,1');
+   Route::post('/ai/research',[AI::class,'research'])->middleware('throttle:6,1,ai-research:');
+   Route::post('/ai/generate',[AI::class,'generate'])->middleware('throttle:20,1,ai-generate:');
    Route::post('/projects/from-ai',[Studio::class,'createFromAi']);
   });
   Route::post('/projects/from-template',[Studio::class,'create'])->middleware(AccountFeature::class.':templates');
   Route::post('/projects/from-json',[Studio::class,'create'])->middleware(AccountFeature::class.':json');
-  Route::post('/projects/validate-json',[Studio::class,'validateProjectJson'])->middleware([AccountFeature::class.':json,templates,ai','throttle:30,1']);
+  Route::post('/projects/validate-json',[Studio::class,'validateProjectJson'])->middleware([AccountFeature::class.':json,templates,ai','throttle:30,1,validate-json:']);
   Route::get('/projects',[Studio::class,'projects']);Route::post('/projects',[Studio::class,'create']);
   Route::get('/projects/{id}',[Studio::class,'show']);Route::put('/projects/{id}',[Studio::class,'save']);Route::delete('/projects/{id}',[Studio::class,'delete']);
   Route::get('/assets',[Studio::class,'assets']);Route::get('/assets/{id}/media',[Studio::class,'media']);
   Route::middleware(AccountFeature::class.':media')->group(function(){
-   Route::post('/assets',[Studio::class,'upload'])->middleware('throttle:20,1');
-   Route::post('/assets/authorize-local',[Studio::class,'authorizeMedia'])->middleware('throttle:60,1');
+   Route::post('/assets',[Studio::class,'upload'])->middleware('throttle:20,1,asset-upload:');
+   Route::post('/assets/authorize-local',[Studio::class,'authorizeMedia'])->middleware('throttle:60,1,asset-authorize:');
   });
   Route::get('/exports',[Studio::class,'exports']);Route::post('/exports/{id}/cancel',[Studio::class,'cancelExport']);
   Route::middleware(AccountFeature::class.':export')->group(function(){
-   Route::post('/exports/authorize-browser',[Studio::class,'authorizeBrowserExport'])->middleware('throttle:20,1');
-   Route::post('/projects/{id}/exports',[Studio::class,'export'])->middleware('throttle:5,1');
-   Route::post('/exports/{id}/retry',[Studio::class,'retryExport'])->middleware('throttle:5,1');
+   Route::post('/exports/authorize-browser',[Studio::class,'authorizeBrowserExport'])->middleware('throttle:20,1,export-authorize:');
+   Route::post('/projects/{id}/exports',[Studio::class,'export'])->middleware('throttle:5,1,export:');
+   Route::post('/exports/{id}/retry',[Studio::class,'retryExport'])->middleware('throttle:5,1,export:');
    Route::get('/exports/{id}/download',[Studio::class,'download']);
   });
  });
